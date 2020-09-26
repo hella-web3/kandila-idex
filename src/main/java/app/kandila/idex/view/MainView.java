@@ -4,36 +4,123 @@ import app.kandila.idex.service.IdexHttpServiceImpl;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.contextmenu.MenuItem;
+import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Label;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.PWA;
+import com.vaadin.flow.theme.Theme;
+import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import static com.vaadin.flow.component.icon.VaadinIcon.BELL_O;
+import static com.vaadin.flow.component.icon.VaadinIcon.USER;
+import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
+
 @Component
+@Theme(value = Lumo.class, variant = Lumo.LIGHT)
+@CssImport("css/main-view.css")
 @Route
+@PWA(name = "Kandila Main", shortName = "Kandila", enableInstallPrompt = false)
 public class MainView extends AppLayout implements InitializingBean {
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
-    private Text serverTime = new Text("Toggle using mouse, Enter and Space keys.");
+    private Text serverTime = new Text("");
 
     public MainView() {
 
-        setPrimarySection(AppLayout.Section.DRAWER);
-        Image img = new Image("img/kandila-logo1@1.5x.png", "Kandila Logo");
-        img.setHeight("54px");
-        addToNavbar(new DrawerToggle(), img, new Tabs(new Tab("Home"), new Tab("About")));
+
+        setPrimarySection(Section.NAVBAR);
+
+        Image logo = new Image("frontend/img/kandila-logo-hor1.png", "Kandila Logo");
+        logo.setHeight("54px");
+
+        HorizontalLayout leftMenu = new HorizontalLayout();
+        DrawerToggle drawerToggle = new DrawerToggle();
+        drawerToggle.setIcon(logo);
+        drawerToggle.setWidth("140px");
+        drawerToggle.setHeightFull();
+        drawerToggle.setClassName("basic-padding");
+        leftMenu.add(drawerToggle);
+        leftMenu.setPadding(true);
+        leftMenu.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
+        leftMenu.setAlignSelf(FlexComponent.Alignment.START);
+        leftMenu.setAlignItems(FlexComponent.Alignment.START);
+        leftMenu.setMargin(true);
+        leftMenu.setSpacing(true);
+
+
+        Button userMenuButton = new Button(USER.create());
+
+
+        HorizontalLayout horizontalLayout = new HorizontalLayout();
+        horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        horizontalLayout.setAlignItems(FlexComponent.Alignment.END);
+        horizontalLayout.setPadding(true);
+        horizontalLayout.setClassName("pull-right");
+        horizontalLayout.add(new Button(BELL_O.create()), new Button(WALLET.create()), userMenuButton);
+        addToNavbar(drawerToggle, horizontalLayout);
+
+        ContextMenu contextMenu = contextMenu();
+        contextMenu.setTarget(userMenuButton);
+        //userMenuButton.addClickListener(clickEvent -> );
+
         Tabs tabs = new Tabs(new Tab("Home"), new Tab("About"));
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
-        addToDrawer(tabs);
+        addToDrawer(createDrawerContent(tabs));
 
         Details details = new Details("Server Time: ", serverTime);
 
         setContent(details);
+    }
+
+    private static com.vaadin.flow.component.Component createDrawerContent(Tabs menu) {
+        VerticalLayout layout = new VerticalLayout();
+        layout.setSizeFull();
+        layout.setPadding(false);
+        layout.setSpacing(false);
+        layout.getThemeList().set("spacing-s", true);
+        layout.setAlignItems(FlexComponent.Alignment.STRETCH);
+        HorizontalLayout logoLayout = new HorizontalLayout();
+        logoLayout.setId("logo");
+        logoLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+        logoLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        Image drawerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila Logo");
+        drawerLogo.setHeight("140px");
+        logoLayout.add(drawerLogo);
+        layout.add(logoLayout, menu);
+        return layout;
+    }
+
+    private ContextMenu contextMenu() {
+        ContextMenu contextMenu = new ContextMenu();
+
+        Label message = new Label("-");
+
+        contextMenu.addItem("First menu item",
+                e -> message.setText("Clicked on the first item"));
+
+        contextMenu.addItem("Second menu item",
+                e -> message.setText("Clicked on the second item"));
+
+// The created MenuItem component can be saved for later use
+        MenuItem item = contextMenu.addItem("Disabled menu item",
+                e -> message.setText("This cannot happen"));
+        item.setEnabled(false);
+
+        return contextMenu;
     }
 
     @Override
