@@ -1,4 +1,4 @@
-package app.kandila.idex;
+package app.kandila.idex.service;
 
 import app.kandila.idex.model.rest.Time;
 import org.springframework.beans.factory.annotation.Autowired;

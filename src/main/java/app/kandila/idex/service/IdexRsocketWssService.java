@@ -1,4 +1,4 @@
-package app.kandila.idex;
+package app.kandila.idex.service;
 
 import io.rsocket.Payload;
 import reactor.core.publisher.Flux;

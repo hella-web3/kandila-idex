@@ -1,5 +1,6 @@
-package app.kandila.idex;
+package app.kandila.idex.service;
 
+import app.kandila.idex.IdexApplication;
 import io.rsocket.Payload;
 import io.rsocket.RSocket;
 import io.rsocket.util.EmptyPayload;
