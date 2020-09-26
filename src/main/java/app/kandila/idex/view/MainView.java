@@ -41,7 +41,6 @@ public class MainView extends AppLayout implements InitializingBean {
 
     public MainView() {
 
-
         setPrimarySection(Section.NAVBAR);
 
         Image logo = new Image("frontend/img/kandila-logo-hor1.png", "Kandila Logo");
@@ -63,7 +62,8 @@ public class MainView extends AppLayout implements InitializingBean {
 
 
         Button userMenuButton = new Button(USER.create());
-
+        ContextMenu contextMenu = contextMenu();
+        contextMenu.setTarget(userMenuButton);
 
         HorizontalLayout horizontalLayout = new HorizontalLayout();
         horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
@@ -73,8 +73,6 @@ public class MainView extends AppLayout implements InitializingBean {
         horizontalLayout.add(new Button(BELL_O.create()), new Button(WALLET.create()), userMenuButton);
         addToNavbar(drawerToggle, horizontalLayout);
 
-        ContextMenu contextMenu = contextMenu();
-        contextMenu.setTarget(userMenuButton);
         //userMenuButton.addClickListener(clickEvent -> );
 
         Tabs tabs = new Tabs(new Tab("Home"), new Tab("About"));
@@ -106,6 +104,7 @@ public class MainView extends AppLayout implements InitializingBean {
 
     private ContextMenu contextMenu() {
         ContextMenu contextMenu = new ContextMenu();
+        contextMenu.setOpenOnClick(true);
 
         Label message = new Label("-");
 
