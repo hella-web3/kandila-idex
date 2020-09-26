@@ -88,11 +88,33 @@ public class MainView extends AppLayout implements InitializingBean {
 
         Details assetDetails = new Details("Assets: ", assets);
 
+        Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
+        logo.setWidth("100px");
+
+        Tab tab1 = new Tab(idexLogo);
+        Tab tab2 = new Tab("Tab two");
+        Tab tab3 = new Tab("Tab three");
+        Tabs dexTabs = new Tabs(tab1, tab2, tab3);
+        tabs.setFlexGrowForEnclosedTabs(1);
+        tabs.setHeightFull();
+
+        HorizontalLayout mainSectionTabLayout = new HorizontalLayout(dexTabs);
+        mainSectionTabLayout.setWidthFull();
+        mainSectionTabLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        mainSectionTabLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+        mainSectionTabLayout.setSpacing(true);
+        mainSectionTabLayout.setPadding(true);
+        mainSectionTabLayout.setMargin(true);
+
+        VerticalLayout fullPage = new VerticalLayout();
         HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails);
         mainSectionLayout.setSpacing(true);
         mainSectionLayout.setPadding(true);
         mainSectionLayout.setMargin(true);
-        setContent(mainSectionLayout);
+        mainSectionLayout.setWidthFull();
+
+        fullPage.add(mainSectionTabLayout, mainSectionLayout);
+        setContent(fullPage);
     }
 
     private static com.vaadin.flow.component.Component createDrawerContent(Tabs menu) {
