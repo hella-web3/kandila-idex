@@ -1,7 +1,7 @@
 package app.kandila.idex.service;
 
-import app.kandila.idex.model.rest.Asset;
-import app.kandila.idex.model.rest.Time;
+import app.kandila.idex.model.idex.rest.Asset;
+import app.kandila.idex.model.idex.rest.Time;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;

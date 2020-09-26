@@ -1,4 +1,4 @@
-package app.kandila.idex.model;
+package app.kandila.idex.model.idex;
 
 /*
 {

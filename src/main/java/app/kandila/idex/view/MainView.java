@@ -1,6 +1,7 @@
 package app.kandila.idex.view;
 
-import app.kandila.idex.model.rest.Asset;
+import app.kandila.idex.model.idex.rest.Asset;
+import app.kandila.idex.service.CoinbaseProRSocketWssServiceImpl;
 import app.kandila.idex.service.IdexHttpServiceImpl;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.Text;
@@ -43,6 +44,11 @@ import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 public class MainView extends AppLayout implements InitializingBean {
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
+
+    @Autowired
+    private CoinbaseProRSocketWssServiceImpl coinbaseProRSocketWssService;
+
+    private Text cbText;
 
     private Text serverTime = new Text("");
 
@@ -115,6 +121,10 @@ public class MainView extends AppLayout implements InitializingBean {
         Details assetDetails = new Details("Assets: ", assets);
         assetDetails.setOpened(true);
 
+        cbText = new Text("Loading...");
+        Details cbDetails = new Details("CB: ", cbText);
+        assetDetails.setOpened(true);
+
         Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
         logo.setWidth("100px");
 
@@ -134,7 +144,7 @@ public class MainView extends AppLayout implements InitializingBean {
         mainSectionTabLayout.setMargin(true);
 
 
-        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails);
+        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails, cbDetails);
         mainSectionLayout.setSpacing(true);
         mainSectionLayout.setPadding(true);
         mainSectionLayout.setMargin(true);
@@ -238,7 +248,13 @@ public class MainView extends AppLayout implements InitializingBean {
                         assets.addColumn(Asset::getSymbol).setHeader("Symbol");
                         assets.setWidth("300px");
                     }
-                })
-                .subscribe();
+                }).subscribe();
+
+
+        cbText.setText("Calling Coinbase Pro Websocket...");
+        coinbaseProRSocketWssService.subscribeHeartbeat("")
+                .doOnEach(stringSignal -> {
+                    cbText.setText("Coinbase Pro heartbeat: " + stringSignal.get());
+                }).subscribe();
     }
 }

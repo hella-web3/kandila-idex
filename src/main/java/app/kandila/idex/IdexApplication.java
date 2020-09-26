@@ -8,7 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.rsocket.RSocketSecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
+//TODO Enable Security in Prod
+// exclude = {ReactiveUserDetailsServiceAutoConfiguration.class, SecurityAutoConfiguration.class, ReactiveSecurityAutoConfiguration.class, RSocketSecurityAutoConfiguration.class}
 @SpringBootApplication
 public class IdexApplication implements CommandLineRunner {
     private static final Logger logger = LoggerFactory.getLogger(IdexApplication.class);
@@ -27,7 +33,5 @@ public class IdexApplication implements CommandLineRunner {
     public void run(String... args) {
 
         System.out.println("Running Idex HTTP Svc");
-
-
     }
 }

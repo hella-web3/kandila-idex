@@ -1,4 +1,4 @@
-package app.kandila.idex.model.rest;
+package app.kandila.idex.model.idex.rest;
 
 public class Asset {
     private String name;

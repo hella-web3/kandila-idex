@@ -15,7 +15,7 @@ import static java.lang.String.format;
 
 @Service
 public class IdexRsocketWssServiceImpl implements IdexRsocketWssService {
-    private static final Logger logger = LoggerFactory.getLogger(IdexApplication.class);
+    private static final Logger logger = LoggerFactory.getLogger(IdexRsocketWssServiceImpl.class);
 
     private static final String RINKEBY_WALLET = "0x8E61a42daBda412BE211fAa16D9414506935C9CC";
 
