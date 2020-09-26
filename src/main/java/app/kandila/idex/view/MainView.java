@@ -24,8 +24,8 @@ public class MainView extends AppLayout implements InitializingBean {
     public MainView() {
 
         setPrimarySection(AppLayout.Section.DRAWER);
-        Image img = new Image("https://i.imgur.com/GPpnszs.png", "Vaadin Logo");
-        img.setHeight("44px");
+        Image img = new Image("img/kandila-logo1@1.5x.png", "Kandila Logo");
+        img.setHeight("54px");
         addToNavbar(new DrawerToggle(), img, new Tabs(new Tab("Home"), new Tab("About")));
         Tabs tabs = new Tabs(new Tab("Home"), new Tab("About"));
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
