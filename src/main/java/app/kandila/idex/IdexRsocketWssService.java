@@ -1,11 +1,12 @@
 package app.kandila.idex;
 
-import app.kandila.idex.model.Ticker;
+import io.rsocket.Payload;
 import reactor.core.publisher.Flux;
 
-public interface IdexService {
+public interface IdexRsocketWssService {
+
     /**
-     * Get auth token /v1/wsToken.
+     * Subscribe to ticker
      * <p>
      * Example:
      * wss://websocket.idex.io/v1/ETH-USDC@ticker
@@ -13,5 +14,7 @@ public interface IdexService {
      * @see <a href="https://docs.idex.io/?shell#tickers">Subscribe to Ticker</a>
      * @return
      */
-    Flux<Ticker> subscribeTicker();
+    Flux<Payload> subscribeTickerV2(String market);
+
+    Flux<Payload> subscribeTicker(String market);
 }

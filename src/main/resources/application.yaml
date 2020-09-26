@@ -1,0 +1,17 @@
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    client-auth: none
+    protocol: "TLS"
+    key-store: "classpath:certs/local/websocket-sandbox-idex-io.jks"
+    key-store-type: "JKS"
+    key-store-password: "localpw"
+    #trust-store: "classpath:certs/local/websocket-sandbox-idex-io.jks"
+    #trust-store-password: "localpw"
+
+spring:
+  rsocket:
+    server:
+      mapping-path: "/"
+      transport: websocket

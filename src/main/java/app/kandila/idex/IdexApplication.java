@@ -9,12 +9,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class IdexApplication implements CommandLineRunner {
-
     private static final Logger logger = LoggerFactory.getLogger(IdexApplication.class);
 
+    @Autowired
+    IdexRsocketWssService idexRsocketWssService;
 
     @Autowired
-    IdexService idexService;
+    IdexHttpServiceImpl idexHttpService;
 
     public static void main(String[] args) {
         SpringApplication.run(IdexApplication.class, args);
@@ -23,9 +24,14 @@ public class IdexApplication implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        System.out.println("Running WS Ticker");
-        idexService.subscribeTicker().log().subscribe();
+        System.out.println("Running Idex HTTP Svc");
 
+        idexHttpService.ping()
+                .doOnEach(stringSignal -> System.out.println("stringSignal = " + stringSignal))
+                .subscribe();
 
+        idexHttpService.time()
+                .doOnEach(timeSignal -> System.out.println("timeSignal = " + timeSignal.get().getServerTime()))
+                .subscribe();
     }
 }
