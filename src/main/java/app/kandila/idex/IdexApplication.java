@@ -28,12 +28,6 @@ public class IdexApplication implements CommandLineRunner {
 
         System.out.println("Running Idex HTTP Svc");
 
-        idexHttpService.ping()
-                .doOnEach(stringSignal -> System.out.println("stringSignal = " + stringSignal))
-                .subscribe();
 
-        idexHttpService.time()
-                .doOnEach(timeSignal -> System.out.println("timeSignal = " + timeSignal.get().getServerTime()))
-                .subscribe();
     }
 }

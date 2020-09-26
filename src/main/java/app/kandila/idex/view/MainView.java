@@ -1,5 +1,6 @@
 package app.kandila.idex.view;
 
+import app.kandila.idex.model.rest.Asset;
 import app.kandila.idex.service.IdexHttpServiceImpl;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.applayout.AppLayout;
@@ -9,6 +10,7 @@ import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -23,6 +25,7 @@ import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.SignalType;
 
 import static com.vaadin.flow.component.icon.VaadinIcon.BELL_O;
 import static com.vaadin.flow.component.icon.VaadinIcon.USER;
@@ -38,6 +41,8 @@ public class MainView extends AppLayout implements InitializingBean {
     private IdexHttpServiceImpl idexHttpService;
 
     private Text serverTime = new Text("");
+
+    private Grid<Asset> assets = new Grid();
 
     public MainView() {
 
@@ -81,7 +86,13 @@ public class MainView extends AppLayout implements InitializingBean {
 
         Details details = new Details("Server Time: ", serverTime);
 
-        setContent(details);
+        Details assetDetails = new Details("Assets: ", assets);
+
+        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails);
+        mainSectionLayout.setSpacing(true);
+        mainSectionLayout.setPadding(true);
+        mainSectionLayout.setMargin(true);
+        setContent(mainSectionLayout);
     }
 
     private static com.vaadin.flow.component.Component createDrawerContent(Tabs menu) {
@@ -126,6 +137,18 @@ public class MainView extends AppLayout implements InitializingBean {
     public void afterPropertiesSet() {
         idexHttpService.time()
                 .doOnEach(timeSignal -> serverTime.setText(timeSignal.get().getServerTime().toString()))
+                .subscribe();
+
+        idexHttpService.assets()
+                .doOnEach(assetSignal -> {
+                    if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
+                        final var asset = assetSignal.get();
+                        assets.setItems(asset);
+                        assets.addColumn(Asset::getName).setHeader("Name");
+                        assets.addColumn(Asset::getSymbol).setHeader("Symbol");
+                        assets.setWidth("300px");
+                    }
+                })
                 .subscribe();
     }
 }

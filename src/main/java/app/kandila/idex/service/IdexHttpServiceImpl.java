@@ -1,10 +1,14 @@
 package app.kandila.idex.service;
 
+import app.kandila.idex.model.rest.Asset;
 import app.kandila.idex.model.rest.Time;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Service
 public class IdexHttpServiceImpl {
@@ -23,5 +27,20 @@ public class IdexHttpServiceImpl {
                 .uri("/v1/time")
                 .exchange()
                 .flatMap(clientResponse -> clientResponse.bodyToMono(Time.class));
+    }
+
+    public Mono<List<Asset>> assets() {
+        return webClient.get()
+                .uri("/v1/assets")
+                .exchange()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(new ParameterizedTypeReference<List<Asset>>() {
+                }));
+    }
+
+    public Mono<String> tickers() {
+        return webClient.get()
+                .uri("/v1/tickers")
+                .exchange()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(String.class));
     }
 }
