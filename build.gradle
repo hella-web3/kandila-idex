@@ -22,6 +22,8 @@ ext {
 dependencies {
     // https://mvnrepository.com/artifact/com.flowingcode.addons/font-awesome-iron-iconset
     implementation group: 'com.flowingcode.addons', name: 'font-awesome-iron-iconset', version: '2.1.2'
+    implementation 'com.github.appreciated:apexcharts:2.0.0.beta10'
+
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-rsocket'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'

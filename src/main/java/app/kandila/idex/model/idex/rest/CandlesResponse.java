@@ -20,6 +20,8 @@ public class CandlesResponse {
 
     private String low;
 
+    private String close;
+
     private String volume;
 
     private Long sequence;
@@ -75,6 +77,15 @@ public class CandlesResponse {
 
     public CandlesResponse setSequence(Long sequence) {
         this.sequence = sequence;
+        return this;
+    }
+
+    public String getClose() {
+        return close;
+    }
+
+    public CandlesResponse setClose(String close) {
+        this.close = close;
         return this;
     }
 }

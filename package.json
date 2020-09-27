@@ -39,7 +39,9 @@
       "@vaadin/vaadin-radio-button": "1.3.1",
       "@vaadin/vaadin-lumo-styles": "1.6.0",
       "@vaadin/vaadin-material-styles": "1.3.2",
-      "@flowingcode/font-awesome-iron-iconset": "2.1.2"
+      "@flowingcode/font-awesome-iron-iconset": "2.1.2",
+      "apexcharts": "3.20.2",
+      "onecolor": "3.1.0"
     },
     "devDependencies": {
       "webpack-babel-multi-target-plugin": "2.3.3",
@@ -52,7 +54,7 @@
       "webpack-merge": "4.2.2",
       "webpack-dev-server": "3.10.3"
     },
-    "hash": "40ec2a5802494a51f5f20df947007655bd4dbeebf5cabc34691a43e053162e4d"
+    "hash": "7abd78eb165739503ee1b6327ed9b31c8c5858a04a3fd6d3f236deebaa24798e"
   },
   "dependencies": {
     "lit-element": "^2.2.1",
@@ -91,7 +93,9 @@
     "@vaadin/vaadin-radio-button": "1.3.1",
     "@vaadin/vaadin-lumo-styles": "1.6.0",
     "@vaadin/vaadin-material-styles": "1.3.2",
-    "@flowingcode/font-awesome-iron-iconset": "2.1.2"
+    "@flowingcode/font-awesome-iron-iconset": "2.1.2",
+    "apexcharts": "3.20.2",
+    "onecolor": "3.1.0"
   },
   "devDependencies": {
     "webpack-babel-multi-target-plugin": "2.3.3",
