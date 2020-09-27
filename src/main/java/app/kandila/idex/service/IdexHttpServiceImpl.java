@@ -3,7 +3,6 @@ package app.kandila.idex.service;
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Time;
-import app.kandila.idex.view.MainView;
 import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -55,7 +54,7 @@ public class IdexHttpServiceImpl {
     public Mono<List<CandlesResponse>> candles() {
 
         return webClient.method(GET)
-                .uri("/v1/candles?market=PIP-ETH&interval=5m")
+                .uri("/v1/candles?market=PIP-ETH&interval=1d&limit=10")
                 .exchange()
                 .flatMap(clientResponse -> {
 

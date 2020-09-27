@@ -26,7 +26,7 @@ import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -47,7 +47,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import reactor.core.publisher.SignalType;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 
 import static com.vaadin.flow.component.icon.VaadinIcon.BELL_O;
@@ -68,13 +67,13 @@ public class MainView extends AppLayout implements InitializingBean {
 
     private Text errorDebugText = new Text("");
 
-    private Text serverTime = new Text("");
-
     private Grid<Asset> assets = new Grid();
 
     private Details candlesDetails;
 
     private ApexChartsBuilder candleStickChartBuilder;
+
+    private VerticalLayout mainContentSection;
 
     public MainView() {
 
@@ -115,12 +114,11 @@ public class MainView extends AppLayout implements InitializingBean {
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
         addToDrawer(new DrawerContent(tabs));
 
-        setContent(createMainContentPage(logo, tabs));
+        mainContentSection = createMainContentPage(logo, tabs);
+        setContent(mainContentSection);
     }
 
     private VerticalLayout createMainContentPage(Image logo, Tabs tabs) {
-        Details details = new Details("Server Time: ", serverTime);
-        details.setOpened(true);
 
         Details assetDetails = new Details("Assets: ", assets);
         assetDetails.setOpened(true);
@@ -131,7 +129,8 @@ public class MainView extends AppLayout implements InitializingBean {
         });
         candlesDetails = new Details();
         candlesDetails.setContent(downloadChart);
-        assetDetails.setOpened(true);
+        candlesDetails.setOpened(true);
+
 
         Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
         logo.setWidth("100px");
@@ -152,14 +151,16 @@ public class MainView extends AppLayout implements InitializingBean {
         mainSectionTabLayout.setMargin(true);
 
 
-        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails, candlesDetails);
+        HorizontalLayout mainSectionLayout = new HorizontalLayout(assetDetails, candlesDetails);
         mainSectionLayout.setSpacing(true);
         mainSectionLayout.setPadding(true);
         mainSectionLayout.setMargin(true);
         mainSectionLayout.setWidthFull();
+        mainSectionLayout.setHeightFull();
 
 
         final VerticalLayout fullPage = new VerticalLayout();
+        fullPage.setWidthFull();
         fullPage.add(mainSectionTabLayout,
                 mainSectionLayout,
                 new Footer(errorDebugText)
@@ -189,9 +190,6 @@ public class MainView extends AppLayout implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
-        idexHttpService.time()
-                .doOnEach(timeSignal -> serverTime.setText(timeSignal.get().getServerTime().toString()))
-                .subscribe();
 
         idexHttpService.assets()
                 .doOnEach(assetSignal -> {
@@ -208,13 +206,10 @@ public class MainView extends AppLayout implements InitializingBean {
     }
 
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI) {
-        idexHttpService.candles().delaySubscription(Duration.ofSeconds(5))
+        idexHttpService.candles()
                 .doOnEach(assetSignal -> {
                     if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
                         final var candlesResponses = assetSignal.get();
-
-                        System.out.println("MainView.afterPropertiesSet");
-                        System.out.println("assetSignal = " + assetSignal.get());
 
                         final Series<Coordinate>[] seriesData = candlesResponses.stream()
                                 .map(candlesResponse ->
@@ -227,8 +222,8 @@ public class MainView extends AppLayout implements InitializingBean {
                                 .withPlotOptions(PlotOptionsBuilder.get()
                                         .withCandlestick(CandlestickBuilder.get()
                                                 .withColors(ColorsBuilder.get()
-                                                        .withDownward("#1e88e5")
-                                                        .withUpward("#00acc1")
+                                                        .withDownward("#B22222")
+                                                        .withUpward("#32CD32")
                                                         .build())
                                                 .build())
                                         .build());
@@ -241,7 +236,15 @@ public class MainView extends AppLayout implements InitializingBean {
 
                         UI.getCurrent().access(() -> {
 
-                            UI.getCurrent().add(new Div(candleStickChartBuilder.build()));
+                            HorizontalLayout horizontalLayout = new HorizontalLayout();
+                            horizontalLayout.setHeight("700px");
+                            horizontalLayout.setWidth("900px");
+                            horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+                            horizontalLayout.setAlignSelf(FlexComponent.Alignment.CENTER);
+                            horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+                            horizontalLayout.add(new Hr(), new Text("CandleStick Graph"), candleStickChartBuilder.build());
+
+                            mainContentSection.add(horizontalLayout);
                         });
                     }
                 }).log().subscribe();
