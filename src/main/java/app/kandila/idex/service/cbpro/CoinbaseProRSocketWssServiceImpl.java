@@ -1,4 +1,4 @@
-package app.kandila.idex.service;
+package app.kandila.idex.service.cbpro;
 
 import app.kandila.idex.model.cbpro.Channel;
 import app.kandila.idex.model.cbpro.Request;

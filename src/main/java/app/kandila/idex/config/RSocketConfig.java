@@ -1,7 +1,6 @@
 package app.kandila.idex.config;
 
 import io.rsocket.RSocket;
-import io.rsocket.SocketAcceptor;
 import io.rsocket.core.RSocketConnector;
 import io.rsocket.frame.decoder.PayloadDecoder;
 import io.rsocket.metadata.WellKnownMimeType;
@@ -12,9 +11,6 @@ import org.springframework.http.codec.json.Jackson2JsonDecoder;
 import org.springframework.http.codec.json.Jackson2JsonEncoder;
 import org.springframework.messaging.rsocket.RSocketRequester;
 import org.springframework.messaging.rsocket.RSocketStrategies;
-import org.springframework.messaging.rsocket.annotation.support.RSocketMessageHandler;
-import org.springframework.security.rsocket.metadata.SimpleAuthenticationEncoder;
-import org.springframework.security.rsocket.metadata.UsernamePasswordMetadata;
 import org.springframework.util.MimeType;
 import org.springframework.util.MimeTypeUtils;
 import reactor.core.publisher.Mono;
@@ -76,17 +72,15 @@ public class RSocketConfig {
     Mono<RSocketRequester> rSocketCoinbasePro(Jackson2JsonDecoder jackson2JsonDecoder,
                                               Jackson2JsonEncoder jackson2JsonEncoder) {
 
-        UsernamePasswordMetadata user = new UsernamePasswordMetadata("test", "test");
-
-
-
+        //UsernamePasswordMetadata user = new UsernamePasswordMetadata("test", "test");
+        
         return RSocketRequester.builder()
                 .dataMimeType(MimeTypeUtils.APPLICATION_JSON)
-                .setupMetadata(user, SIMPLE_AUTH)
+                //.setupMetadata(user, SIMPLE_AUTH)
                 .rsocketStrategies(RSocketStrategies.builder()
                         .decoders(decoders -> decoders.add(jackson2JsonDecoder))
                         .encoders(encoders -> encoders.add(jackson2JsonEncoder))
-                        .encoders(encoders -> encoders.add(new SimpleAuthenticationEncoder()))
+                        //.encoders(encoders -> encoders.add(new SimpleAuthenticationEncoder()))
                         .build())
                 .connectWebSocket(coinbaseProWssBaseUri);
     }

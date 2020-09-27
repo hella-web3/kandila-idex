@@ -14,8 +14,8 @@ import org.springframework.boot.autoconfigure.security.rsocket.RSocketSecurityAu
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
 //TODO Enable Security in Prod
-// exclude = {ReactiveUserDetailsServiceAutoConfiguration.class, SecurityAutoConfiguration.class, ReactiveSecurityAutoConfiguration.class, RSocketSecurityAutoConfiguration.class}
-@SpringBootApplication
+
+@SpringBootApplication(exclude = {ReactiveUserDetailsServiceAutoConfiguration.class, SecurityAutoConfiguration.class, ReactiveSecurityAutoConfiguration.class, RSocketSecurityAutoConfiguration.class})
 public class IdexApplication implements CommandLineRunner {
     private static final Logger logger = LoggerFactory.getLogger(IdexApplication.class);
 

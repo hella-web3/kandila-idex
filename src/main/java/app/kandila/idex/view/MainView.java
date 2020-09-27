@@ -1,8 +1,9 @@
 package app.kandila.idex.view;
 
 import app.kandila.idex.model.idex.rest.Asset;
-import app.kandila.idex.service.CoinbaseProRSocketWssServiceImpl;
+import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.service.IdexHttpServiceImpl;
+import app.kandila.idex.service.cbpro.CoinbaseProRSocketWssServiceImpl;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.applayout.AppLayout;
@@ -48,11 +49,13 @@ public class MainView extends AppLayout implements InitializingBean {
     @Autowired
     private CoinbaseProRSocketWssServiceImpl coinbaseProRSocketWssService;
 
-    private Text cbText;
+    private Text errorDebugText = new Text("");
 
     private Text serverTime = new Text("");
 
     private Grid<Asset> assets = new Grid();
+
+    private Grid<CandlesResponse> candlesResponseGrid = new Grid();
 
     public MainView() {
 
@@ -121,8 +124,8 @@ public class MainView extends AppLayout implements InitializingBean {
         Details assetDetails = new Details("Assets: ", assets);
         assetDetails.setOpened(true);
 
-        cbText = new Text("Loading...");
-        Details cbDetails = new Details("CB: ", cbText);
+
+        Details candlesDetails = new Details("Candles Data: ", candlesResponseGrid);
         assetDetails.setOpened(true);
 
         Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
@@ -144,7 +147,7 @@ public class MainView extends AppLayout implements InitializingBean {
         mainSectionTabLayout.setMargin(true);
 
 
-        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails, cbDetails);
+        HorizontalLayout mainSectionLayout = new HorizontalLayout(details, assetDetails, candlesDetails);
         mainSectionLayout.setSpacing(true);
         mainSectionLayout.setPadding(true);
         mainSectionLayout.setMargin(true);
@@ -195,8 +198,10 @@ public class MainView extends AppLayout implements InitializingBean {
                         "layer over the Decentralized Exchange Ecosystem.")
         );
 
+
         final VerticalLayout footer = new VerticalLayout(
                 new Hr(),
+                errorDebugText,
                 footerlinks,
                 footerSocial,
                 footerInfo,
@@ -250,11 +255,16 @@ public class MainView extends AppLayout implements InitializingBean {
                     }
                 }).subscribe();
 
-
-        cbText.setText("Calling Coinbase Pro Websocket...");
-        coinbaseProRSocketWssService.subscribeHeartbeat("")
-                .doOnEach(stringSignal -> {
-                    cbText.setText("Coinbase Pro heartbeat: " + stringSignal.get());
-                }).subscribe();
+        idexHttpService.candles()
+                .doOnEach(assetSignal -> {
+                    if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
+                        
+                        final var candlesResponses = assetSignal.get();
+                        candlesResponseGrid.setItems(candlesResponses);
+                        candlesResponseGrid.addColumn(CandlesResponse::getStart).setHeader("Start");
+                        candlesResponseGrid.addColumn(CandlesResponse::getHigh).setHeader("High Price");
+                        candlesResponseGrid.setWidth("300px");
+                    }
+                }).log().subscribe();
     }
 }
