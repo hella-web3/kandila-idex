@@ -15,6 +15,7 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 
 //TODO Enable Security in Prod
 
+
 @SpringBootApplication(exclude = {ReactiveUserDetailsServiceAutoConfiguration.class, SecurityAutoConfiguration.class, ReactiveSecurityAutoConfiguration.class, RSocketSecurityAutoConfiguration.class})
 public class IdexApplication implements CommandLineRunner {
     private static final Logger logger = LoggerFactory.getLogger(IdexApplication.class);

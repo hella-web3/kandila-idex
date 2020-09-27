@@ -3,6 +3,8 @@ package app.kandila.idex.service;
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Time;
+import app.kandila.idex.view.MainView;
+import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,16 @@ import static org.springframework.http.HttpMethod.GET;
 public class IdexHttpServiceImpl {
     @Autowired
     WebClient webClient;
+
+    private VaadinService vaadinService;
+
+    public VaadinService getVaadinService() {
+        return vaadinService;
+    }
+
+    public void setVaadinService(VaadinService vaadinService) {
+        this.vaadinService = vaadinService;
+    }
 
     public Mono<String> ping() {
         return webClient.get()

@@ -1,10 +1,8 @@
 package app.kandila.idex.view;
 
 import app.kandila.idex.model.idex.rest.Asset;
-import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.service.IdexHttpServiceImpl;
 import app.kandila.idex.service.cbpro.CoinbaseProRSocketWssServiceImpl;
-import com.github.appreciated.apexcharts.ApexCharts;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -19,6 +17,7 @@ import com.github.appreciated.apexcharts.config.xaxis.XAxisType;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
@@ -30,6 +29,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Label;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -38,11 +38,12 @@ import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.PWA;
 import com.vaadin.flow.server.VaadinService;
+import com.vaadin.flow.spring.SpringVaadinSession;
+import com.vaadin.flow.spring.annotation.SpringComponent;
 import com.vaadin.flow.theme.Theme;
 import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import reactor.core.publisher.SignalType;
 
 import java.math.BigDecimal;
@@ -53,7 +54,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.BELL_O;
 import static com.vaadin.flow.component.icon.VaadinIcon.USER;
 import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 
-@Component
+@SpringComponent
 @Theme(value = Lumo.class, variant = Lumo.LIGHT)
 @CssImport("css/main-view.css")
 @Route
@@ -70,10 +71,6 @@ public class MainView extends AppLayout implements InitializingBean {
     private Text serverTime = new Text("");
 
     private Grid<Asset> assets = new Grid();
-
-    private Grid<CandlesResponse> candlesResponseGrid = new Grid();
-
-    private ApexCharts candleStickChart;
 
     private Details candlesDetails;
 
@@ -116,27 +113,9 @@ public class MainView extends AppLayout implements InitializingBean {
 
         Tabs tabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Charts"));
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
-        addToDrawer(createDrawerContent(tabs));
+        addToDrawer(new DrawerContent(tabs));
 
         setContent(createMainContentPage(logo, tabs));
-    }
-
-    private static com.vaadin.flow.component.Component createDrawerContent(Tabs menu) {
-        VerticalLayout layout = new VerticalLayout();
-        layout.setSizeFull();
-        layout.setPadding(false);
-        layout.setSpacing(false);
-        layout.getThemeList().set("spacing-s", true);
-        layout.setAlignItems(FlexComponent.Alignment.STRETCH);
-        HorizontalLayout logoLayout = new HorizontalLayout();
-        logoLayout.setId("logo");
-        logoLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-        logoLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-        Image drawerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila Logo");
-        drawerLogo.setHeight("140px");
-        logoLayout.add(drawerLogo);
-        layout.add(logoLayout, menu);
-        return layout;
     }
 
     private VerticalLayout createMainContentPage(Image logo, Tabs tabs) {
@@ -146,8 +125,12 @@ public class MainView extends AppLayout implements InitializingBean {
         Details assetDetails = new Details("Assets: ", assets);
         assetDetails.setOpened(true);
 
-
+        Button downloadChart = new Button(VaadinIcon.CHART_LINE.create());
+        downloadChart.addClickListener(onClick -> {
+            getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent());
+        });
         candlesDetails = new Details();
+        candlesDetails.setContent(downloadChart);
         assetDetails.setOpened(true);
 
         Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
@@ -220,9 +203,11 @@ public class MainView extends AppLayout implements InitializingBean {
                         assets.setWidth("300px");
                     }
                 }).subscribe();
+
+        SpringVaadinSession.getCurrent();
     }
 
-    private void getCandlesAndBuildChart() {
+    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI) {
         idexHttpService.candles().delaySubscription(Duration.ofSeconds(5))
                 .doOnEach(assetSignal -> {
                     if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
@@ -251,8 +236,13 @@ public class MainView extends AppLayout implements InitializingBean {
                         candleStickChartBuilder.withTitle(TitleSubtitleBuilder.get()
                                 .withText(candleStickChartBuilder.getClass().getSimpleName()).build());
 
-                        candlesDetails.setContent(new Div(candleStickChartBuilder.build()));
-                        candlesDetails.setOpened(true);
+                        VaadinService.setCurrent(vaadinService);
+                        UI.setCurrent(currentUI);
+
+                        UI.getCurrent().access(() -> {
+
+                            UI.getCurrent().add(new Div(candleStickChartBuilder.build()));
+                        });
                     }
                 }).log().subscribe();
     }
