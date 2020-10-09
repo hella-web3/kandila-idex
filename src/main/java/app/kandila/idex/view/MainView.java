@@ -3,6 +3,7 @@ package app.kandila.idex.view;
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.service.IdexHttpServiceImpl;
 import app.kandila.idex.service.cbpro.CoinbaseProRSocketWssServiceImpl;
+import app.kandila.idex.view.tabs.IdexMainTab;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -21,8 +22,8 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
-import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
@@ -38,7 +39,6 @@ import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.PWA;
 import com.vaadin.flow.server.VaadinService;
-import com.vaadin.flow.spring.SpringVaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import com.vaadin.flow.theme.Theme;
 import com.vaadin.flow.theme.lumo.Lumo;
@@ -59,6 +59,12 @@ import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 @Route
 @PWA(name = "Kandila Main", shortName = "Kandila", enableInstallPrompt = false)
 public class MainView extends AppLayout implements InitializingBean {
+    ComboBox<String> idexTokens = new ComboBox<>();
+
+    Button downloadChart = new Button(VaadinIcon.CHART_LINE.create());
+
+    VerticalLayout idexMain = new IdexMainTab(idexTokens, downloadChart);
+
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
@@ -69,11 +75,17 @@ public class MainView extends AppLayout implements InitializingBean {
 
     private Grid<Asset> assets = new Grid();
 
-    private Details candlesDetails;
+    private Details candlesDetails = new Details();
 
     private ApexChartsBuilder candleStickChartBuilder;
 
     private VerticalLayout mainContentSection;
+
+    {
+        downloadChart.addClickListener(onClick -> {
+            getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent());
+        });
+    }
 
     public MainView() {
 
@@ -120,17 +132,6 @@ public class MainView extends AppLayout implements InitializingBean {
 
     private VerticalLayout createMainContentPage(Image logo, Tabs tabs) {
 
-        Details assetDetails = new Details("Assets: ", assets);
-        assetDetails.setOpened(true);
-
-        Button downloadChart = new Button(VaadinIcon.CHART_LINE.create());
-        downloadChart.addClickListener(onClick -> {
-            getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent());
-        });
-        candlesDetails = new Details();
-        candlesDetails.setContent(downloadChart);
-        candlesDetails.setOpened(true);
-
 
         Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
         logo.setWidth("100px");
@@ -151,7 +152,7 @@ public class MainView extends AppLayout implements InitializingBean {
         mainSectionTabLayout.setMargin(true);
 
 
-        HorizontalLayout mainSectionLayout = new HorizontalLayout(assetDetails, candlesDetails);
+        HorizontalLayout mainSectionLayout = new HorizontalLayout(idexMain);
         mainSectionLayout.setSpacing(true);
         mainSectionLayout.setPadding(true);
         mainSectionLayout.setMargin(true);
@@ -175,15 +176,11 @@ public class MainView extends AppLayout implements InitializingBean {
 
         Label message = new Label("-");
 
-        contextMenu.addItem("First menu item",
+        contextMenu.addItem("Profile",
                 e -> message.setText("Clicked on the first item"));
 
-        contextMenu.addItem("Second menu item",
+        contextMenu.addItem("Settings",
                 e -> message.setText("Clicked on the second item"));
-
-        MenuItem item = contextMenu.addItem("Disabled menu item",
-                e -> message.setText("This cannot happen"));
-        item.setEnabled(false);
 
         return contextMenu;
     }
@@ -194,15 +191,11 @@ public class MainView extends AppLayout implements InitializingBean {
         idexHttpService.assets()
                 .doOnEach(assetSignal -> {
                     if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
-                        final var asset = assetSignal.get();
-                        assets.setItems(asset);
-                        assets.addColumn(Asset::getName).setHeader("Name");
-                        assets.addColumn(Asset::getSymbol).setHeader("Symbol");
-                        assets.setWidth("300px");
+                        final var assetList = assetSignal.get();
+
+                        idexTokens.setItems(assetList.stream().map(asset -> asset.getName() + " " + asset.getSymbol()));
                     }
                 }).subscribe();
-
-        SpringVaadinSession.getCurrent();
     }
 
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI) {
@@ -244,7 +237,7 @@ public class MainView extends AppLayout implements InitializingBean {
                             horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
                             horizontalLayout.add(new Hr(), new Text("CandleStick Graph"), candleStickChartBuilder.build());
 
-                            mainContentSection.add(horizontalLayout);
+                            idexMain.add(horizontalLayout);
                         });
                     }
                 }).log().subscribe();
