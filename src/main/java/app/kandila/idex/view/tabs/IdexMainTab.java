@@ -1,7 +1,6 @@
 package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.service.IdexHttpServiceImpl;
-import app.kandila.idex.view.MainView;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -17,35 +16,41 @@ import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Hr;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
-import reactor.core.publisher.SignalType;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
 @SpringComponent
 public class IdexMainTab extends VerticalLayout implements InitializingBean {
+    private Label loadingText = new Label("");
 
-    private ComboBox<String> idexTokens = new ComboBox<>();
+    private ProgressBar progressBar = new ProgressBar();
 
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
+    private ComboBox<String> idexTokens = new ComboBox<>();
+
     private ApexChartsBuilder candleStickChartBuilder;
 
     {
+
+        progressBar.setIndeterminate(true);
+        progressBar.setVisible(false);
+        loadingText.setText("Loading Chart...");
+        loadingText.setVisible(false);
+
 
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -62,71 +67,65 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
 
         idexTokens.setLabel("IDEX Tokens");
 
-        add(idexTokens);
+        add(idexTokens, loadingText, progressBar);
     }
 
     @Override
     public void afterPropertiesSet() {
 
-        VaadinService vaadinService = MainView.vaadinService();
-        UI ui = MainView.UI();
-
         idexHttpService.assets()
-                .doOnEach(assetSignal -> {
-                    if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
-                        final var assetList = assetSignal.get();
-
-                        System.out.println("vaadinService = " + vaadinService);
-                        System.out.println("ui = " + ui);
-                        System.out.println("assetList = " + assetList);
-
+                .doOnSuccess(assetList -> {
                         idexTokens.setItems(assetList.stream().map(asset -> asset.getName() + " " + asset.getSymbol()));
-                    }
-                }).subscribe();
+                        UI.getCurrent().push();
+                })
+                .subscribe();
     }
 
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI) {
+
+        progressBar.setVisible(true);
+        loadingText.setVisible(true);
+
         idexHttpService.candles()
-                .doOnEach(assetSignal -> {
-                    if (assetSignal.getType().equals(SignalType.ON_NEXT)) {
-                        final var candlesResponses = assetSignal.get();
+                .doOnSuccess(candlesResponses -> {
 
-                        final Series<Coordinate>[] seriesData = candlesResponses.stream()
-                                .map(candlesResponse ->
-                                        new Series<Coordinate>(new Coordinate<>(getISOString(candlesResponse.getStart()),
-                                                new BigDecimal(candlesResponse.getOpen()), new BigDecimal(candlesResponse.getHigh()),
-                                                new BigDecimal(candlesResponse.getLow()), new BigDecimal(candlesResponse.getClose()))))
-                                .toArray(size -> new Series[candlesResponses.size()]);
+                    final Series<Coordinate>[] seriesData = candlesResponses.stream()
+                            .map(candlesResponse ->
+                                    new Series<Coordinate>(new Coordinate<>(getISOString(candlesResponse.getStart()),
+                                            new BigDecimal(candlesResponse.getOpen()), new BigDecimal(candlesResponse.getHigh()),
+                                            new BigDecimal(candlesResponse.getLow()), new BigDecimal(candlesResponse.getClose()))))
+                            .toArray(size -> new Series[candlesResponses.size()]);
 
-                        candleStickChartBuilder = buildCandleStickChart(seriesData)
-                                .withPlotOptions(PlotOptionsBuilder.get()
-                                        .withCandlestick(CandlestickBuilder.get()
-                                                .withColors(ColorsBuilder.get()
-                                                        .withDownward("#B22222")
-                                                        .withUpward("#32CD32")
-                                                        .build())
-                                                .build())
-                                        .build());
+                    candleStickChartBuilder = buildCandleStickChart(seriesData)
+                            .withPlotOptions(PlotOptionsBuilder.get()
+                                    .withCandlestick(CandlestickBuilder.get()
+                                            .withColors(ColorsBuilder.get()
+                                                    .withDownward("#B22222")
+                                                    .withUpward("#32CD32")
+                                                    .build())
+                                            .build())
+                                    .build());
 
-                        candleStickChartBuilder.withTitle(TitleSubtitleBuilder.get()
-                                .withText(candleStickChartBuilder.getClass().getSimpleName()).build());
+                    candleStickChartBuilder.withTitle(TitleSubtitleBuilder.get()
+                            .withText(candleStickChartBuilder.getClass().getSimpleName()).build());
 
-                        VaadinService.setCurrent(vaadinService);
-                        UI.setCurrent(currentUI);
+                    VaadinService.setCurrent(vaadinService);
+                    UI.setCurrent(currentUI);
 
-                        UI.getCurrent().access(() -> {
+                    final var status = UI.getCurrent().access(() -> {
 
-                            HorizontalLayout horizontalLayout = new HorizontalLayout();
-                            horizontalLayout.setHeight("700px");
-                            horizontalLayout.setWidth("900px");
-                            horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-                            horizontalLayout.setAlignSelf(FlexComponent.Alignment.CENTER);
-                            horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-                            horizontalLayout.add(new Hr(), new Text("CandleStick Graph"), candleStickChartBuilder.build());
+                        HorizontalLayout horizontalLayout = new HorizontalLayout();
+                        horizontalLayout.setWidthFull();
+                        horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+                        horizontalLayout.setAlignSelf(FlexComponent.Alignment.CENTER);
+                        horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+                        horizontalLayout.add(new Hr(), new Text("CandleStick Graph"), candleStickChartBuilder.build());
 
-                            add(horizontalLayout);
-                        });
-                    }
+                        add(horizontalLayout);
+                        progressBar.setVisible(false);
+                        loadingText.setVisible(false);
+                        UI.getCurrent().push();
+                    });
                 }).log().subscribe();
     }
 

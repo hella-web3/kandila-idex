@@ -16,6 +16,7 @@ import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.page.Push;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.Route;
@@ -30,6 +31,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.BELL_O;
 import static com.vaadin.flow.component.icon.VaadinIcon.USER;
 import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 
+@Push
 @SpringComponent
 @Theme(value = Lumo.class, variant = Lumo.LIGHT)
 @CssImport("css/main-view.css")
