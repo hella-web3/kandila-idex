@@ -16,6 +16,7 @@ import com.github.appreciated.apexcharts.config.xaxis.XAxisType;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
@@ -24,6 +25,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
+import de.mekaso.vaadin.addon.compani.AnimatedComponent;
+import de.mekaso.vaadin.addon.compani.Animator;
+import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
+import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
+import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -46,6 +52,7 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
     private ApexChartsBuilder candleStickChartBuilder;
 
     {
+
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
         loadingText.setText("Loading Chart...");
@@ -62,13 +69,15 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
         setHeightFull();
 
         idexTokens.addValueChangeListener(onChange ->
-
                 getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
         );
 
+        Button button = new Button("Add Ticker");
+        button.addClickListener(onClick -> addTicker());
+
         idexTokens.setLabel("IDEX Markets");
 
-        add(idexTokens, loadingText, progressBar);
+        add(button, idexTokens, loadingText, progressBar);
     }
 
     @Autowired
@@ -85,6 +94,28 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                     Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
                 })
                 .subscribe();
+    }
+
+    private void addTicker() {
+        Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> {
+
+            ui.access(() -> {
+                System.out.println("UI Present Adding animation");
+                final Label label = new Label("Test Animation");
+
+                Animator animator = Animator.init(ui);
+                AnimatedComponent animatedLabel = animator.prepareComponent(label);
+
+                AnimationTypes.EntranceAnimation entranceAnimation = AnimationBuilder
+                        .createBuilder()
+                        .create(AnimationTypes.EntranceAnimation.class)
+                        .withEffect(EntranceEffect.bounceInDown);
+                animatedLabel.registerEntranceAnimation(entranceAnimation);
+
+                addComponentAsFirst(label);
+                ui.push();
+            });
+        });
     }
 
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {

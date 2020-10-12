@@ -8,12 +8,17 @@ public class CenterHorLayout extends HorizontalLayout {
     private CenterHorLayout() {
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
-        setSpacing(true);
-        setPadding(true);
-        setMargin(true);
     }
 
     public static CenterHorLayout create() {
         return new CenterHorLayout();
+    }
+
+    public CenterHorLayout withPadding() {
+        setSpacing(true);
+        setPadding(true);
+        setMargin(true);
+
+        return this;
     }
 }

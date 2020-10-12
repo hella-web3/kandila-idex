@@ -5,8 +5,6 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 public class CenterVertLayout extends VerticalLayout {
     private CenterVertLayout() {
-        setMargin(true);
-        setPadding(true);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignSelf(FlexComponent.Alignment.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -14,5 +12,13 @@ public class CenterVertLayout extends VerticalLayout {
 
     public static CenterVertLayout create() {
         return new CenterVertLayout();
+    }
+
+    public CenterVertLayout withPadding() {
+        setSpacing(true);
+        setPadding(true);
+        setMargin(true);
+
+        return this;
     }
 }
