@@ -1,6 +1,7 @@
 package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.service.IdexHttpServiceImpl;
+import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -14,13 +15,11 @@ import com.github.appreciated.apexcharts.config.plotoptions.candlestick.builder.
 import com.github.appreciated.apexcharts.config.xaxis.XAxisType;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
-import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
@@ -30,27 +29,28 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 
 @SpringComponent
 public class IdexMainTab extends VerticalLayout implements InitializingBean {
+    private final IdexHttpServiceImpl idexHttpService;
+
     private Label loadingText = new Label("");
 
     private ProgressBar progressBar = new ProgressBar();
 
-    @Autowired
-    private IdexHttpServiceImpl idexHttpService;
-
     private ComboBox<String> idexTokens = new ComboBox<>();
+
+    private VerticalLayout currentChart = CenterVertLayout.create();
 
     private ApexChartsBuilder candleStickChartBuilder;
 
     {
-
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
         loadingText.setText("Loading Chart...");
         loadingText.setVisible(false);
-
+        add(currentChart);
 
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -62,31 +62,37 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
         setHeightFull();
 
         idexTokens.addValueChangeListener(onChange ->
-                getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent())
+
+                getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
         );
 
-        idexTokens.setLabel("IDEX Tokens");
+        idexTokens.setLabel("IDEX Markets");
 
         add(idexTokens, loadingText, progressBar);
+    }
+
+    @Autowired
+    public IdexMainTab(IdexHttpServiceImpl idexHttpService) {
+        this.idexHttpService = idexHttpService;
     }
 
     @Override
     public void afterPropertiesSet() {
 
-        idexHttpService.assets()
-                .doOnSuccess(assetList -> {
-                        idexTokens.setItems(assetList.stream().map(asset -> asset.getName() + " " + asset.getSymbol()));
-                        UI.getCurrent().push();
+        idexHttpService.markets()
+                .doOnSuccess(marketList -> {
+                    idexTokens.setItems(marketList.stream().map(market -> market.getMarket()));
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
                 })
                 .subscribe();
     }
 
-    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI) {
+    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
 
         progressBar.setVisible(true);
         loadingText.setVisible(true);
 
-        idexHttpService.candles()
+        idexHttpService.candles(market)
                 .doOnSuccess(candlesResponses -> {
 
                     final Series<Coordinate>[] seriesData = candlesResponses.stream()
@@ -97,6 +103,7 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                             .toArray(size -> new Series[candlesResponses.size()]);
 
                     candleStickChartBuilder = buildCandleStickChart(seriesData)
+                            .withTitle(TitleSubtitleBuilder.get().withText(market).build())
                             .withPlotOptions(PlotOptionsBuilder.get()
                                     .withCandlestick(CandlestickBuilder.get()
                                             .withColors(ColorsBuilder.get()
@@ -106,22 +113,16 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                                             .build())
                                     .build());
 
-                    candleStickChartBuilder.withTitle(TitleSubtitleBuilder.get()
-                            .withText(candleStickChartBuilder.getClass().getSimpleName()).build());
-
                     VaadinService.setCurrent(vaadinService);
                     UI.setCurrent(currentUI);
 
-                    final var status = UI.getCurrent().access(() -> {
+                    UI.getCurrent().access(() -> {
 
-                        HorizontalLayout horizontalLayout = new HorizontalLayout();
-                        horizontalLayout.setWidthFull();
-                        horizontalLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-                        horizontalLayout.setAlignSelf(FlexComponent.Alignment.CENTER);
-                        horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-                        horizontalLayout.add(new Hr(), new Text("CandleStick Graph"), candleStickChartBuilder.build());
+                        final VerticalLayout verticalLayout = CenterVertLayout.create();
+                        verticalLayout.setWidthFull();
+                        verticalLayout.add(new Hr(), candleStickChartBuilder.build());
 
-                        add(horizontalLayout);
+                        updateCurrentChart(verticalLayout);
                         progressBar.setVisible(false);
                         loadingText.setVisible(false);
                         UI.getCurrent().push();
@@ -129,10 +130,17 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                 }).log().subscribe();
     }
 
+    private void updateCurrentChart(VerticalLayout verticalLayout) {
+        remove(currentChart);
+        currentChart = verticalLayout;
+        add(currentChart);
+    }
+
     private ApexChartsBuilder buildCandleStickChart(Series[] seriesData) {
-        return ApexChartsBuilder.get().withChart(ChartBuilder.get()
-                .withType(Type.candlestick)
-                .build())
+        return ApexChartsBuilder.get()
+                .withChart(ChartBuilder.get()
+                        .withType(Type.candlestick)
+                        .build())
                 .withSeries(seriesData)
                 .withXaxis(XAxisBuilder.get()
                         .withType(XAxisType.datetime)

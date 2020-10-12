@@ -12,7 +12,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import static com.vaadin.flow.component.icon.VaadinIcon.TWITTER;
 
 public class Footer extends VerticalLayout {
-    public Footer(Text errorDebugText) {
+    public Footer() {
 
         HorizontalLayout footerSocial = new HorizontalLayout();
         footerSocial.setWidthFull();
@@ -60,7 +60,6 @@ public class Footer extends VerticalLayout {
         );
 
         add(new Hr(),
-                errorDebugText,
                 footerlinks,
                 footerSocial,
                 footerInfo,

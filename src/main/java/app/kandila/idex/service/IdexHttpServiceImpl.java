@@ -2,6 +2,7 @@ package app.kandila.idex.service;
 
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.model.idex.rest.CandlesResponse;
+import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.model.idex.rest.Time;
 import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,10 +52,10 @@ public class IdexHttpServiceImpl {
                 }));
     }
 
-    public Mono<List<CandlesResponse>> candles() {
+    public Mono<List<CandlesResponse>> candles(String market) {
 
         return webClient.method(GET)
-                .uri("/v1/candles?market=PIP-ETH&interval=1d&limit=10")
+                .uri("/v1/candles?market={market}&interval=1d&limit=15", market)
                 .exchange()
                 .flatMap(clientResponse -> {
 
@@ -70,10 +71,11 @@ public class IdexHttpServiceImpl {
                 .flatMap(clientResponse -> clientResponse.bodyToMono(String.class));
     }
 
-    public Mono<String> markets() {
+    public Mono<List<Market>> markets() {
         return webClient.get()
                 .uri("/v1/markets")
                 .exchange()
-                .flatMap(clientResponse -> clientResponse.bodyToMono(String.class));
+                .flatMap(clientResponse -> clientResponse.bodyToMono(new ParameterizedTypeReference<List<Market>>() {
+                }));
     }
 }
