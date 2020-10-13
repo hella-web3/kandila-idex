@@ -58,6 +58,7 @@ public class MainView extends AppLayout implements InitializingBean {
         drawerToggle.setWidth("140px");
         drawerToggle.setHeightFull();
         drawerToggle.setClassName("basic-padding");
+
         leftMenu.add(drawerToggle);
         leftMenu.setPadding(true);
         leftMenu.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
@@ -96,7 +97,7 @@ public class MainView extends AppLayout implements InitializingBean {
         logo.setWidth("100px");
 
         final var tab1 = new Tab(idexLogo);
-        Tab tab2 = new Tab("More Coming soon");
+        Tab tab2 = new Tab("...");
         Tabs dexTabs = new Tabs(tab1, tab2);
         tabs.setFlexGrowForEnclosedTabs(1);
         tabs.setHeightFull();

@@ -47,3 +47,13 @@ vaadin-tab[selected] {
 .basic-padding {
   padding: 2px 2px 2px 2px;
 }
+
+.basic-panel {
+  border-radius: 8px;
+  box-shadow: 0 0 .15em .15em rgba(0, 0, 0, 0.15);
+  padding: 2px 2px 2px 2px;
+}
+
+.delta-up {
+  color: #008000;
+}

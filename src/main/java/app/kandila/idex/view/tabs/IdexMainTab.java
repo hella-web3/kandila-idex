@@ -1,7 +1,9 @@
 package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.service.IdexHttpServiceImpl;
+import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.priceblock.PriceBlock;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -21,15 +23,12 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
-import de.mekaso.vaadin.addon.compani.AnimatedComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
-import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
-import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
-import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -101,18 +100,14 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
 
             ui.access(() -> {
                 System.out.println("UI Present Adding animation");
-                final Label label = new Label("Test Animation");
 
-                Animator animator = Animator.init(ui);
-                AnimatedComponent animatedLabel = animator.prepareComponent(label);
+                final PriceBlock priceBlock = PriceBlock.create(Animator.init(ui));
+                final PriceBlock priceBlock2 = PriceBlock.create(Animator.init(ui));
 
-                AnimationTypes.EntranceAnimation entranceAnimation = AnimationBuilder
-                        .createBuilder()
-                        .create(AnimationTypes.EntranceAnimation.class)
-                        .withEffect(EntranceEffect.bounceInDown);
-                animatedLabel.registerEntranceAnimation(entranceAnimation);
+                final HorizontalLayout ticker = CenterHorLayout.create();
+                ticker.add(priceBlock, priceBlock2);
 
-                addComponentAsFirst(label);
+                addComponentAsFirst(ticker);
                 ui.push();
             });
         });
