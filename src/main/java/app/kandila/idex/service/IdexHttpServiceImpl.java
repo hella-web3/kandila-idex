@@ -3,6 +3,7 @@ package app.kandila.idex.service;
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Market;
+import app.kandila.idex.model.idex.rest.Ticker;
 import app.kandila.idex.model.idex.rest.Time;
 import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,25 +58,34 @@ public class IdexHttpServiceImpl {
         return webClient.method(GET)
                 .uri("/v1/candles?market={market}&interval=1d&limit=15", market)
                 .exchange()
-                .flatMap(clientResponse -> {
+                .flatMap(clientResponse -> clientResponse
+                        .bodyToMono(new ParameterizedTypeReference<List<CandlesResponse>>() {
+                        }));
+    }
 
-                    return clientResponse.bodyToMono(new ParameterizedTypeReference<List<CandlesResponse>>() {
-                    });
-                });
+    public Mono<List<Ticker>> tickers(String market) {
+        return webClient.get()
+                .uri("/v1/tickers?market={market}", market)
+                .exchange()
+                .flatMap(clientResponse -> clientResponse
+                        .bodyToMono(new ParameterizedTypeReference<List<Ticker>>() {
+                        })).log();
     }
 
     public Mono<String> tickers() {
         return webClient.get()
-                .uri("/v1/tickers")
+                .uri("/v1/tickers?market=CUR-ETH")
                 .exchange()
-                .flatMap(clientResponse -> clientResponse.bodyToMono(String.class));
+                .flatMap(clientResponse -> clientResponse
+                        .bodyToMono(String.class)).log();
     }
 
     public Mono<List<Market>> markets() {
         return webClient.get()
                 .uri("/v1/markets")
                 .exchange()
-                .flatMap(clientResponse -> clientResponse.bodyToMono(new ParameterizedTypeReference<List<Market>>() {
-                }));
+                .flatMap(clientResponse -> clientResponse
+                        .bodyToMono(new ParameterizedTypeReference<List<Market>>() {
+                        }));
     }
 }

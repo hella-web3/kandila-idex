@@ -16,6 +16,12 @@ import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 
 public class PriceBlock extends Div {
+    HorizontalLayout headerBlock = CenterHorLayout.create();
+
+    VerticalLayout priceBlock = CenterVertLayout.create();
+
+    HorizontalLayout deltaLine = CenterHorLayout.create();
+
     private Label label;
 
     private Label price;
@@ -24,57 +30,114 @@ public class PriceBlock extends Div {
 
     private Icon deltaIcon;
 
-    private PriceBlock(Animator animator) {
+    private DeltaDirection deltaDirection;
+
+    PriceBlock(Animator animator, String open, String close) {
         super();
-
-        label = new Label("ETH");
-        price = new Label("$2.45");
-        price.setClassName("delta-up");
-        delta = new Label("4%");
-        delta.setClassName("delta-up");
-        deltaIcon = new Icon(VaadinIcon.ANGLE_UP);
-        deltaIcon.setColor("#008000");
-
-        setClassName("basic-panel");
-
-        HorizontalLayout headerBlock = CenterHorLayout.create();
-        VerticalLayout priceBlock = CenterVertLayout.create();
-        HorizontalLayout deltaLine = CenterHorLayout.create();
-
-        headerBlock.add(FontAwesome.Brands.ETHEREUM.create(), label);
-        deltaLine.add(delta, deltaIcon);
-        priceBlock.add(headerBlock, new Hr(), price, deltaLine);
-
-        add(priceBlock);
-
-        animator.prepareComponent(this)
-                .registerEntranceAnimation(AnimationBuilder
-                        .createBuilder()
-                        .create(AnimationTypes.EntranceAnimation.class)
-                        .withEffect(EntranceEffect.flipInY));
     }
 
-    public static PriceBlock create(Animator animator) {
-        return new PriceBlock(animator);
+    public static PriceBlockBuilder builder(Animator animator, String open, String close) {
+        return new PriceBlockBuilder(animator, open, close);
     }
 
-    public PriceBlock setLabel(Label label) {
-        this.label = label;
-        return this;
-    }
+    public static class PriceBlockBuilder {
+        private Label label;
 
-    public PriceBlock setPrice(Label price) {
-        this.price = price;
-        return this;
-    }
+        private Label price;
 
-    public PriceBlock setDelta(Label delta) {
-        this.delta = delta;
-        return this;
-    }
+        private Label delta;
 
-    public PriceBlock setDeltaIcon(Icon deltaIcon) {
-        this.deltaIcon = deltaIcon;
-        return this;
+        private Icon deltaIcon;
+
+        private Animator animator;
+
+        private String open;
+
+        private String close;
+
+        private DeltaDirection deltaDirection;
+
+        private HorizontalLayout headerBlock = CenterHorLayout.create();
+
+        private VerticalLayout priceBlock = CenterVertLayout.create();
+
+        private HorizontalLayout deltaLine = CenterHorLayout.create();
+
+        public PriceBlockBuilder(Animator animator, String open, String close) {
+            this.animator = animator;
+            this.open = open;
+            this.close = close;
+        }
+
+        public PriceBlockBuilder setLabel(String label) {
+            this.label = new Label(label);
+            return this;
+        }
+
+        public PriceBlockBuilder setPrice(String price) {
+            this.price = new Label(price);
+            return this;
+        }
+
+        public PriceBlockBuilder setDelta(String delta) {
+            this.delta = new Label(delta);
+            return this;
+        }
+
+        public PriceBlock build() {
+
+            final PriceBlock pb = new PriceBlock(animator, open, close);
+
+            pb.setClassName("basic-panel");
+
+            if (Double.parseDouble(open) > Double.parseDouble(close)) {
+                deltaDirection = DeltaDirection.NEGATIVE;
+            } else {
+                deltaDirection = DeltaDirection.POSITIVE;
+            }
+
+            switch (deltaDirection) {
+                case POSITIVE:
+                    deltaIcon = new Icon(VaadinIcon.ANGLE_UP);
+                    deltaIcon.setColor("#008000");
+                    break;
+                case NEGATIVE:
+                    deltaIcon = new Icon(VaadinIcon.ANGLE_DOWN);
+                    deltaIcon.setColor("#ff0000");
+                    break;
+            }
+
+            switch (deltaDirection) {
+                case POSITIVE:
+                    this.price.setClassName("delta-up");
+                    break;
+                case NEGATIVE:
+                    this.price.setClassName("delta-down");
+                    break;
+            }
+
+            switch (deltaDirection) {
+                case POSITIVE:
+                    this.delta.setClassName("delta-up");
+                    break;
+                case NEGATIVE:
+                    this.delta.setClassName("delta-down");
+                    break;
+            }
+
+            headerBlock.add(FontAwesome.Brands.ETHEREUM.create(), label);
+            deltaLine.add(delta, deltaIcon);
+            priceBlock.add(headerBlock, new Hr(), price, deltaLine);
+
+            pb.add(priceBlock);
+
+            animator.prepareComponent(pb)
+                    .registerEntranceAnimation(AnimationBuilder
+                            .createBuilder()
+                            .create(AnimationTypes.EntranceAnimation.class)
+                            .withEffect(EntranceEffect.flipInY));
+
+            return pb;
+        }
     }
 }

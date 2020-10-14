@@ -72,7 +72,9 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
         );
 
         Button button = new Button("Add Ticker");
-        button.addClickListener(onClick -> addTicker());
+
+        //TODO Dynamically populate list from markets API Call
+        button.addClickListener(onClick -> addTicker("CUR-ETH", VaadinService.getCurrent(), UI.getCurrent()));
 
         idexTokens.setLabel("IDEX Markets");
 
@@ -95,22 +97,30 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                 .subscribe();
     }
 
-    private void addTicker() {
-        Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> {
+    private void addTicker(String market, VaadinService vaadinService, UI currentUI) {
+        idexHttpService.tickers(market)
+                .doOnSuccess(tickersResponses -> {
+                    UI.setCurrent(currentUI);
+                    VaadinService.setCurrent(vaadinService);
 
-            ui.access(() -> {
-                System.out.println("UI Present Adding animation");
+                    final var ticker = tickersResponses.get(0);
 
-                final PriceBlock priceBlock = PriceBlock.create(Animator.init(ui));
-                final PriceBlock priceBlock2 = PriceBlock.create(Animator.init(ui));
+                    currentUI.access(() -> {
+                        System.out.println("Adding animation for " + ticker.getMarket());
 
-                final HorizontalLayout ticker = CenterHorLayout.create();
-                ticker.add(priceBlock, priceBlock2);
+                        final PriceBlock priceBlock = PriceBlock
+                                .builder(Animator.init(currentUI), ticker.getOpen(), ticker.getClose())
+                                .setLabel(ticker.getMarket())
+                                .setPrice(ticker.getClose())
+                                .setDelta(ticker.getPercentChange()).build();
 
-                addComponentAsFirst(ticker);
-                ui.push();
-            });
-        });
+                        final HorizontalLayout tickerLayout = CenterHorLayout.create();
+                        tickerLayout.add(priceBlock);
+
+                        addComponentAsFirst(tickerLayout);
+                        currentUI.push();
+                    });
+                }).log().subscribe();
     }
 
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
