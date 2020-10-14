@@ -7,6 +7,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.IronIcon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -14,6 +15,8 @@ import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
+
+import java.util.Optional;
 
 public class PriceBlock extends Div {
     HorizontalLayout headerBlock = CenterHorLayout.create();
@@ -65,8 +68,8 @@ public class PriceBlock extends Div {
 
         public PriceBlockBuilder(Animator animator, String open, String close) {
             this.animator = animator;
-            this.open = open;
-            this.close = close;
+            this.open = Optional.ofNullable(open).orElse("0");
+            this.close = Optional.ofNullable(close).orElse("0");
         }
 
         public PriceBlockBuilder setLabel(String label) {
@@ -90,7 +93,7 @@ public class PriceBlock extends Div {
 
             pb.setClassName("basic-panel");
 
-            if (Double.parseDouble(open) > Double.parseDouble(close)) {
+            if (Double.parseDouble(open) >= Double.parseDouble(close)) {
                 deltaDirection = DeltaDirection.NEGATIVE;
             } else {
                 deltaDirection = DeltaDirection.POSITIVE;
@@ -125,8 +128,8 @@ public class PriceBlock extends Div {
                     break;
             }
 
-            headerBlock.add(FontAwesome.Brands.ETHEREUM.create(), label);
-            deltaLine.add(delta, deltaIcon);
+            headerBlock.add(getIcon(label.getText()), label);
+            deltaLine.add(delta, FontAwesome.Solid.PERCENTAGE.create(), deltaIcon);
             priceBlock.add(headerBlock, new Hr(), price, deltaLine);
 
             pb.add(priceBlock);
@@ -139,5 +142,17 @@ public class PriceBlock extends Div {
 
             return pb;
         }
+    }
+
+    public static IronIcon getIcon(String label) {
+        if(label.contains("ETH")) {
+            return FontAwesome.Brands.ETHEREUM.create();
+        }
+        else if(label.contains("BTC")) {
+            return FontAwesome.Brands.BITCOIN.create();
+        }
+
+
+        return FontAwesome.Solid.COINS.create();
     }
 }

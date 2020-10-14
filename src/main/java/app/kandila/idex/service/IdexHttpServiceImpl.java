@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -72,20 +73,19 @@ public class IdexHttpServiceImpl {
                         })).log();
     }
 
-    public Mono<String> tickers() {
-        return webClient.get()
-                .uri("/v1/tickers?market=CUR-ETH")
-                .exchange()
-                .flatMap(clientResponse -> clientResponse
-                        .bodyToMono(String.class)).log();
-    }
-
-    public Mono<List<Market>> markets() {
+    public Mono<List<Market>> allMarkets() {
         return webClient.get()
                 .uri("/v1/markets")
                 .exchange()
                 .flatMap(clientResponse -> clientResponse
                         .bodyToMono(new ParameterizedTypeReference<List<Market>>() {
                         }));
+    }
+
+    public Flux<Market> marketsFlux() {
+        return webClient.get()
+                .uri("/v1/markets")
+                .retrieve()
+                .bodyToFlux(Market.class);
     }
 }
