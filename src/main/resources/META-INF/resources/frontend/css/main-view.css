@@ -53,9 +53,9 @@ vaadin-tab[selected] {
 }
 
 .basic-panel {
-    border-radius: 8px;
+    border-radius: 7px;
     box-shadow: 0 0 .15em .15em rgba(0, 0, 0, 0.15);
-    padding: 2px 2px 2px 2px;
+    padding: .01em .01em .01em .01em;
 }
 
 .delta-up {

@@ -14,7 +14,9 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
+import de.mekaso.vaadin.addon.compani.effect.Delay;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
+import de.mekaso.vaadin.addon.compani.effect.Speed;
 
 import java.util.Optional;
 
@@ -41,6 +43,16 @@ public class PriceBlock extends Div {
 
     public static PriceBlockBuilder builder(Animator animator, String open, String close) {
         return new PriceBlockBuilder(animator, open, close);
+    }
+
+    public static IronIcon getIcon(String label) {
+        if (label.contains("ETH")) {
+            return FontAwesome.Brands.ETHEREUM.create();
+        } else if (label.contains("BTC")) {
+            return FontAwesome.Brands.BITCOIN.create();
+        }
+
+        return FontAwesome.Solid.COINS.create();
     }
 
     public static class PriceBlockBuilder {
@@ -138,21 +150,10 @@ public class PriceBlock extends Div {
                     .registerEntranceAnimation(AnimationBuilder
                             .createBuilder()
                             .create(AnimationTypes.EntranceAnimation.class)
+                            .withSpeed(Speed.slow)
                             .withEffect(EntranceEffect.flipInY));
 
             return pb;
         }
-    }
-
-    public static IronIcon getIcon(String label) {
-        if(label.contains("ETH")) {
-            return FontAwesome.Brands.ETHEREUM.create();
-        }
-        else if(label.contains("BTC")) {
-            return FontAwesome.Brands.BITCOIN.create();
-        }
-
-
-        return FontAwesome.Solid.COINS.create();
     }
 }
