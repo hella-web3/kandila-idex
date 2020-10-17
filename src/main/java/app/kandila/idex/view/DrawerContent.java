@@ -1,33 +1,36 @@
 package app.kandila.idex.view;
 
+import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.common.NewTabAnchor;
+import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
-import com.vaadin.flow.server.VaadinService;
-import com.vaadin.flow.server.VaadinServiceInitListener;
 
 public class DrawerContent extends VerticalLayout {
+    public DrawerContent() {
 
-    public DrawerContent(Tabs menu) {
-
-
-
+        final Tabs mainTabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Token Info"));
+        mainTabs.setOrientation(Tabs.Orientation.VERTICAL);
         setSizeFull();
-        setPadding(false);
-        setSpacing(false);
         getThemeList().set("spacing-s", true);
         setAlignItems(FlexComponent.Alignment.STRETCH);
-        HorizontalLayout logoLayout = new HorizontalLayout();
-        logoLayout.setId("logo");
-        logoLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-        logoLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
+        final HorizontalLayout logoLayout = CenterHorLayout.create();
         Image drawerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila Logo");
         drawerLogo.setHeight("140px");
         logoLayout.add(drawerLogo);
 
-        add(logoLayout, menu);
+        final HorizontalLayout promoArea = CenterHorLayout.create();
+        final var earnPage =
+                NewTabAnchor.create("https://medium.com/@anataliocs/start-your-cryptocurrency-journey-and-build-an-interest-bearing-portfolio-for-zero-cost-6a3833ab3211",
+                        new Label("Earn Free Cryptocurrency"));
+        promoArea.add(earnPage);
+
+        add(logoLayout, mainTabs, new Hr(), promoArea);
     }
 }

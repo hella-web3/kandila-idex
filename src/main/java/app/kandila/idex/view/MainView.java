@@ -34,6 +34,8 @@ public class MainView extends AppLayout implements InitializingBean {
     public MainView() {
 
         setPrimarySection(Section.NAVBAR);
+
+
         addToNavbar(LeftMenu.create(), RightMenu.create());
     }
 
@@ -41,13 +43,13 @@ public class MainView extends AppLayout implements InitializingBean {
     public void afterPropertiesSet() {
         final Tabs tabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Charts"));
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
-        addToDrawer(new DrawerContent(tabs));
+        addToDrawer(new DrawerContent());
 
-        mainContentSection = createMainContentPage(tabs);
+        mainContentSection = createMainContentPage();
         setContent(mainContentSection);
     }
 
-    private VerticalLayout createMainContentPage(Tabs tabs) {
+    private VerticalLayout createMainContentPage() {
 
         final Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
         idexLogo.setWidth("100px");
@@ -55,8 +57,6 @@ public class MainView extends AppLayout implements InitializingBean {
         final var tab1 = new Tab(idexLogo);
         Tab tab2 = new Tab("...");
         Tabs dexTabs = new Tabs(tab1, tab2);
-        tabs.setFlexGrowForEnclosedTabs(1);
-        tabs.setHeightFull();
 
         final var mainSectionTabLayout = CenterHorLayout.create();
         mainSectionTabLayout.setWidthFull();
