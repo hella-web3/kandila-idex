@@ -3,6 +3,7 @@ package app.kandila.idex.view.tabs;
 import app.kandila.idex.service.IdexHttpServiceImpl;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.common.NewTabAnchor;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
@@ -20,6 +21,8 @@ import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
@@ -59,15 +62,18 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
 
     private ApexChartsBuilder candleStickChartBuilder;
 
+    private CenterHorLayout idexInfoLayout = createIdexInfoLayout();
+
+    private Details idexInfo = new Details("IDEX Exchange Info", idexInfoLayout);
+
     {
-
-        addComponentAsFirst(tickerLayout);
-
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
         loadingText.setText("Loading Chart...");
         loadingText.setVisible(false);
-        add(currentChart);
+
+        idexInfo.addContent(idexInfoLayout);
+        add(idexInfo, tickerLayout, currentChart);
 
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -82,7 +88,7 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                 getCandlesAndBuildChart(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
         );
 
-        final var button = new Button("Add Ticker");
+        final var button = new Button("View Tokens");
         button.addClickListener(onClick -> addTicker(VaadinService.getCurrent(), UI.getCurrent()));
 
         idexTokens.setLabel("IDEX Markets");
@@ -93,6 +99,17 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
     @Autowired
     public IdexMainTab(IdexHttpServiceImpl idexHttpService) {
         this.idexHttpService = idexHttpService;
+    }
+
+    private static CenterHorLayout createIdexInfoLayout() {
+        final var layout = CenterHorLayout.create();
+
+        final Icon homeIcon = new Icon(VaadinIcon.HOME_O);
+        final Anchor homeLink = NewTabAnchor.create("https://idex.market/", homeIcon);
+
+        layout.add(homeLink, new Icon(VaadinIcon.INFO_CIRCLE_O), new Label(" Fees: 0.2% Taker | 0.1% Maker + gas"));
+
+        return layout;
     }
 
     @Override
@@ -142,7 +159,6 @@ public class IdexMainTab extends VerticalLayout implements InitializingBean {
                                     final var ticker = tickersResponses.get(0);
 
                                     currentUI.access(() -> {
-                                        System.out.println("Adding animation for " + ticker.getMarket());
 
                                         final PriceBlock priceBlock = PriceBlock
                                                 .builder(Animator.init(currentUI), ticker.getOpen(), ticker.getClose())
