@@ -58,7 +58,7 @@ public class IdexExchangeTabFactory implements InitializingBean {
 
     private ExchangeTab<List<Market>> exchangeTab;
 
-    public ExchangeTab create() {
+    public ExchangeTab<List<Market>> create() {
         exchangeTab =  ExchangeTab.create(mainTabSection, sideTabSection,
                 mainTabSectionFunction, idexHttpService.allMarkets());
 

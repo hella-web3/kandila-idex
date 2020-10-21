@@ -26,7 +26,7 @@ public class LoopringExchangeTabFactory implements InitializingBean {
 
     private ExchangeTab<LoopringMarket> exchangeTab;
 
-    public ExchangeTab create() {
+    public ExchangeTab<LoopringMarket> create() {
         exchangeTab = ExchangeTab
                 .create(mainTabSection, sideTabSection, mainTabSectionFunction, loopringHttpService.markets());
 

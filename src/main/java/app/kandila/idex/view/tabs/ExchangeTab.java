@@ -11,6 +11,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ExchangeTab<T> extends SplitLayout {
+
     private MainTabSection mainTabSection;
 
     private SideTabSection sideTabSection;
@@ -29,10 +30,9 @@ public class ExchangeTab<T> extends SplitLayout {
         this.marketMono = marketMono;
         this.mainTabSectionFunction = mainTabSectionFunction;
 
-
         this.setMarketsDropdownFunction = marketMonoParam -> marketMonoParam
                 .doOnSuccess(market -> {
-                    mainTabSectionFunction.accept(mainTabSection, market);
+                    this.mainTabSectionFunction.accept(mainTabSection, market);
                     Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
                 }).log().subscribe();
 

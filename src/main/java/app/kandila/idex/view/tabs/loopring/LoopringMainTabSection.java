@@ -13,12 +13,6 @@ import java.util.function.BiConsumer;
 
 public class LoopringMainTabSection extends MainTabSection {
 
-
-
-    private VerticalLayout currentChart = CenterVertLayout.create();
-
-    private ButtonValueChange buttonValueChange;
-
     private BiConsumer<VaadinService, UI> showTickerButtonFunction;
 
     private LoopringMainTabSection(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
@@ -51,18 +45,5 @@ public class LoopringMainTabSection extends MainTabSection {
         button.addClickListener(onClick -> showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
 
         return button;
-    }
-
-    public void updateCurrentChart(VerticalLayout verticalLayout) {
-        remove(currentChart);
-        currentChart = verticalLayout;
-        add(currentChart);
-    }
-
-
-
-    @FunctionalInterface
-    public interface ButtonValueChange {
-        void buttonAction(VaadinService vaadinService, UI ui, String value);
     }
 }

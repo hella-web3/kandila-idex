@@ -1,19 +1,14 @@
 package app.kandila.idex.view.tabs.idex;
 
-import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.tabs.MainTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 
 import java.util.function.BiConsumer;
 
 public class IdexMainTabSection extends MainTabSection {
-    private VerticalLayout currentChart = CenterVertLayout.create();
-
-    private ButtonValueChange buttonValueChange;
 
     private BiConsumer<VaadinService, UI> showTickerButtonFunction;
 
@@ -47,16 +42,5 @@ public class IdexMainTabSection extends MainTabSection {
         button.addClickListener(onClick -> showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
 
         return button;
-    }
-
-    public void updateCurrentChart(VerticalLayout verticalLayout) {
-        remove(currentChart);
-        currentChart = verticalLayout;
-        add(currentChart);
-    }
-
-    @FunctionalInterface
-    public interface ButtonValueChange {
-        void buttonAction(VaadinService vaadinService, UI ui, String value);
     }
 }

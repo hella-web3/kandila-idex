@@ -1,5 +1,7 @@
 package app.kandila.idex.view;
 
+import app.kandila.idex.model.idex.rest.Market;
+import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.navbar.LeftMenu;
 import app.kandila.idex.view.navbar.RightMenu;
@@ -21,6 +23,8 @@ import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
+
 import static java.util.Objects.nonNull;
 
 @Push
@@ -38,9 +42,9 @@ public class MainView extends AppLayout implements InitializingBean {
 
     private VerticalLayout mainContentSection;
 
-    private ExchangeTab idexTab;
+    private ExchangeTab<List<Market>> idexTab;
 
-    private ExchangeTab loopRingTab;
+    private ExchangeTab<LoopringMarket> loopRingTab;
 
     private ExchangeTab currentTab;
 

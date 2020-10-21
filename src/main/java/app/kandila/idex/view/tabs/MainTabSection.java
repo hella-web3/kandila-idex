@@ -1,6 +1,7 @@
 package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.common.CenterVertLayout;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -11,6 +12,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.server.VaadinService;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
@@ -19,13 +21,17 @@ import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 public abstract class MainTabSection extends VerticalLayout {
 
-    protected ComboBox<String> tokensComboBox = new ComboBox<>();
+    protected MainTabSection.ButtonValueChange buttonValueChange;
 
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
     protected final Label loadingText = new Label("");
 
     protected final ProgressBar progressBar = new ProgressBar();
+
+    protected VerticalLayout currentChart = CenterVertLayout.create();
+
+    protected ComboBox<String> tokensComboBox = new ComboBox<>();
 
     public MainTabSection() {
         super();
@@ -86,5 +92,16 @@ public abstract class MainTabSection extends VerticalLayout {
 
     public ComboBox<String> tokenComboBox() {
         return tokensComboBox;
+    }
+
+    public void updateCurrentChart(VerticalLayout verticalLayout) {
+        remove(currentChart);
+        currentChart = verticalLayout;
+        add(currentChart);
+    }
+
+    @FunctionalInterface
+    public interface ButtonValueChange {
+        void buttonAction(VaadinService vaadinService, UI ui, String value);
     }
 }
