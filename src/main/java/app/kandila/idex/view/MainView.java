@@ -3,10 +3,12 @@ package app.kandila.idex.view;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.navbar.LeftMenu;
 import app.kandila.idex.view.navbar.RightMenu;
+import app.kandila.idex.view.tabs.DexInfoTabs;
+import app.kandila.idex.view.tabs.ExchangeTab;
 import app.kandila.idex.view.tabs.idex.IdexExchangeTabFactory;
+import app.kandila.idex.view.tabs.loopring.LoopringExchangeTabFactory;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.dependency.CssImport;
-import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.page.Push;
 import com.vaadin.flow.component.tabs.Tab;
@@ -19,6 +21,8 @@ import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import static java.util.Objects.nonNull;
+
 @Push
 @SpringComponent
 @Theme(value = Lumo.class, variant = Lumo.LIGHT)
@@ -29,7 +33,22 @@ public class MainView extends AppLayout implements InitializingBean {
     @Autowired
     private IdexExchangeTabFactory idexExchangeTabFactory;
 
+    @Autowired
+    private LoopringExchangeTabFactory loopringExchangeTabFactory;
+
     private VerticalLayout mainContentSection;
+
+    private ExchangeTab idexTab;
+
+    private ExchangeTab loopRingTab;
+
+    private ExchangeTab currentTab;
+
+    final CenterHorLayout mainSectionLayout = CenterHorLayout.create();
+
+    final CenterHorLayout mainSectionTabLayout = CenterHorLayout.create();
+
+    final VerticalLayout fullPage = new VerticalLayout();
 
     public MainView() {
 
@@ -44,36 +63,44 @@ public class MainView extends AppLayout implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
-        
+        idexTab = idexExchangeTabFactory.create();
+        loopRingTab = loopringExchangeTabFactory.create();
+
         mainContentSection = createMainContentPage();
         setContent(mainContentSection);
     }
 
     private VerticalLayout createMainContentPage() {
 
-        final Image idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "Kandila Logo");
-        idexLogo.setWidth("100px");
-
-        final var tab1 = new Tab(idexLogo);
-        Tab tab2 = new Tab("...");
-        Tabs dexTabs = new Tabs(tab1, tab2);
-
-        final var mainSectionTabLayout = CenterHorLayout.create();
         mainSectionTabLayout.setWidthFull();
-        mainSectionTabLayout.add(dexTabs);
+        mainSectionTabLayout.add(DexInfoTabs.create(this));
 
-        final var mainSectionLayout = CenterHorLayout.create();
-        mainSectionLayout.add(idexExchangeTabFactory.create());
+        setDexTab(idexTab);
         mainSectionLayout.setWidthFull();
         mainSectionLayout.setHeightFull();
 
-        final var fullPage = new VerticalLayout();
         fullPage.setWidthFull();
         fullPage.add(mainSectionTabLayout,
                 mainSectionLayout,
-                new Footer()
+                Footer.create()
         );
 
         return fullPage;
+    }
+
+    public void setDexTab(ExchangeTab newTab) {
+        if(nonNull(currentTab)) {
+            mainSectionLayout.remove(currentTab);
+        }
+        mainSectionLayout.add(newTab);
+        currentTab = newTab;
+    }
+
+    public ExchangeTab getIdexTab() {
+        return idexTab;
+    }
+
+    public ExchangeTab getLoopRingTab() {
+        return loopRingTab;
     }
 }

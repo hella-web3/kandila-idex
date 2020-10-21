@@ -27,7 +27,7 @@ public class IdexSideTabSection extends SideTabSection {
                         new Label("Reddit"))),
                 new HorizontalLayout(FontAwesome.Brands.REDDIT.create(), NewTabAnchor.create("https://medium.com/idex",
                         new Label("Medium")))
-        });
+        }, "IDEX Exchange Info");
     }
 
     public static SideTabSection create() {

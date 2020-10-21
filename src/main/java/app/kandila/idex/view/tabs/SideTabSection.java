@@ -13,19 +13,19 @@ public abstract class SideTabSection extends VerticalLayout {
 
     private VerticalLayout socialAndLinksLayout;
 
-    public SideTabSection(HorizontalLayout[] socialLinks) {
+    public SideTabSection(HorizontalLayout[] socialLinks, String detailsLabel) {
         super();
 
         infoLayout = createLayout();
-        infoDetails = createInfoDetails(infoLayout);
+        infoDetails = createInfoDetails(infoLayout, detailsLabel);
         socialAndLinksLayout = createSocialAndLinksLayout(socialLinks);
         socialAndLinksDetails = createSocialAndLinksDetails(socialAndLinksLayout);
 
         add(infoDetails, socialAndLinksDetails);
     }
 
-    private static Details createInfoDetails(VerticalLayout infoLayout) {
-        return new Details("IDEX Exchange Info", infoLayout);
+    private static Details createInfoDetails(VerticalLayout infoLayout, String detailsLabel) {
+        return new Details(detailsLabel, infoLayout);
     }
 
     private static Details createSocialAndLinksDetails(VerticalLayout socialAndLinksLayout) {
