@@ -3,6 +3,7 @@ package app.kandila.idex.view.tabs;
 import app.kandila.idex.view.common.CenterHorLayout;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -17,6 +18,9 @@ import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 public abstract class MainTabSection extends VerticalLayout {
+
+    protected ComboBox<String> tokensComboBox = new ComboBox<>();
+
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
     protected final Label loadingText = new Label("");
@@ -78,5 +82,9 @@ public abstract class MainTabSection extends VerticalLayout {
 
     public HorizontalLayout getTickerLayout() {
         return tickerLayout;
+    }
+
+    public ComboBox<String> tokenComboBox() {
+        return tokensComboBox;
     }
 }

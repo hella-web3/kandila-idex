@@ -1,16 +1,41 @@
 package app.kandila.idex.view.tabs;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
+import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-public class ExchangeTab extends SplitLayout {
+public class ExchangeTab<T> extends SplitLayout {
     private MainTabSection mainTabSection;
 
     private SideTabSection sideTabSection;
 
-    private ExchangeTab(MainTabSection mainTabSection, SideTabSection sideTabSection) {
+    private Consumer<Mono<T>> setMarketsDropdownFunction;
+
+    private BiConsumer<MainTabSection, T> mainTabSectionFunction;
+
+    private Mono<T> marketMono;
+
+    private ExchangeTab(MainTabSection mainTabSection, SideTabSection sideTabSection,
+                        BiConsumer<MainTabSection, T> mainTabSectionFunction,
+                        Mono<T> marketMono) {
         super();
+
+        this.marketMono = marketMono;
+        this.mainTabSectionFunction = mainTabSectionFunction;
+
+
+        this.setMarketsDropdownFunction = marketMonoParam -> marketMonoParam
+                .doOnSuccess(market -> {
+                    mainTabSectionFunction.accept(mainTabSection, market);
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
+                }).log().subscribe();
+
         this.mainTabSection = mainTabSection;
         this.sideTabSection = sideTabSection;
 
@@ -23,11 +48,17 @@ public class ExchangeTab extends SplitLayout {
         setSecondaryStyle("background-color", "#f9f9f9");
     }
 
-    public static ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection) {
-        return new ExchangeTab(mainTabSection, sideTabSection);
+    public static <T> ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection,
+                                         BiConsumer<MainTabSection, T> mainTabSectionFunction,
+                                         Mono<T> marketMono) {
+        return new ExchangeTab(mainTabSection, sideTabSection, mainTabSectionFunction, marketMono);
     }
 
     public static String getISOString(long l) {
         return Instant.ofEpochMilli(l).toString();
+    }
+
+    public void setMarketsDropdownFunction() {
+        setMarketsDropdownFunction.accept(marketMono);
     }
 }

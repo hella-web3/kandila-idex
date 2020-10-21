@@ -1,7 +1,9 @@
 package app.kandila.idex.view.tabs.loopring;
 
+import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
 import app.kandila.idex.view.tabs.ExchangeTab;
+import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinService;
@@ -9,11 +11,10 @@ import com.vaadin.flow.spring.annotation.SpringComponent;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Optional;
+import java.util.function.BiConsumer;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements InitializingBean {
-
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
 
@@ -21,18 +22,23 @@ public class LoopringExchangeTabFactory implements InitializingBean {
 
     private LoopringMainTabSection mainTabSection = LoopringMainTabSection.create(this::getCandlesAndBuildChart, this::addTicker);
 
+    private BiConsumer<MainTabSection, LoopringMarket> mainTabSectionFunction;
+
+    private ExchangeTab<LoopringMarket> exchangeTab;
+
     public ExchangeTab create() {
-        return ExchangeTab.create(mainTabSection, sideTabSection);
+        exchangeTab = ExchangeTab
+                .create(mainTabSection, sideTabSection, mainTabSectionFunction, loopringHttpService.markets());
+
+        exchangeTab.setMarketsDropdownFunction();
+        return exchangeTab;
     }
 
     @Override
     public void afterPropertiesSet() {
 
-        loopringHttpService.markets()
-                .doOnSuccess(loopringMarket -> {
-                    mainTabSection.getLoopringTokens().setItems(loopringMarket.getData().stream().map(market -> market.getMarket()));
-                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
-                }).log().subscribe();
+        mainTabSectionFunction = (mainTabSectionVal, loopringMarket) ->
+                mainTabSectionVal.tokenComboBox().setItems(loopringMarket.getData().stream().map(market -> market.getMarket()));
 
         showExchangeInfo();
     }

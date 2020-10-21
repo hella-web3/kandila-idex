@@ -1,24 +1,16 @@
 package app.kandila.idex.view.tabs.idex;
 
-import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.tabs.MainTabSection;
-import app.kandila.idex.view.tabs.SideTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
 
 import java.util.function.BiConsumer;
 
 public class IdexMainTabSection extends MainTabSection {
-
-    private ComboBox<String> idexTokens = new ComboBox<>();
-
     private VerticalLayout currentChart = CenterVertLayout.create();
 
     private ButtonValueChange buttonValueChange;
@@ -33,12 +25,12 @@ public class IdexMainTabSection extends MainTabSection {
 
         add(tickerLayout, currentChart);
 
-        idexTokens.setLabel("IDEX Markets");
-        idexTokens.addValueChangeListener(onChange ->
+        tokensComboBox.setLabel("IDEX Markets");
+        tokensComboBox.addValueChangeListener(onChange ->
                 buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
         );
 
-        add(createButton(), idexTokens, loadingText, progressBar);
+        add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
     public static IdexMainTabSection create(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
@@ -61,10 +53,6 @@ public class IdexMainTabSection extends MainTabSection {
         remove(currentChart);
         currentChart = verticalLayout;
         add(currentChart);
-    }
-
-    public ComboBox<String> getIdexTokens() {
-        return idexTokens;
     }
 
     @FunctionalInterface

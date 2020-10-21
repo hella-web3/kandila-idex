@@ -13,7 +13,7 @@ import java.util.function.BiConsumer;
 
 public class LoopringMainTabSection extends MainTabSection {
 
-    private ComboBox<String> loopringTokens = new ComboBox<>();
+
 
     private VerticalLayout currentChart = CenterVertLayout.create();
 
@@ -29,12 +29,12 @@ public class LoopringMainTabSection extends MainTabSection {
 
         add(tickerLayout, currentChart);
 
-        loopringTokens.setLabel("Loopring Markets");
-        loopringTokens.addValueChangeListener(onChange ->
+        tokensComboBox.setLabel("Loopring Markets");
+        tokensComboBox.addValueChangeListener(onChange ->
                 buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
         );
 
-        add(createButton(), loopringTokens, loadingText, progressBar);
+        add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
     public static LoopringMainTabSection create(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
@@ -59,9 +59,7 @@ public class LoopringMainTabSection extends MainTabSection {
         add(currentChart);
     }
 
-    public ComboBox<String> getLoopringTokens() {
-        return loopringTokens;
-    }
+
 
     @FunctionalInterface
     public interface ButtonValueChange {

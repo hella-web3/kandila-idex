@@ -1,9 +1,12 @@
 package app.kandila.idex.view.tabs.idex;
 
+import app.kandila.idex.model.idex.rest.Market;
+import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.idex.IdexHttpServiceImpl;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.ExchangeTab;
+import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
@@ -30,10 +33,14 @@ import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
@@ -47,19 +54,23 @@ public class IdexExchangeTabFactory implements InitializingBean {
 
     private IdexMainTabSection mainTabSection = IdexMainTabSection.create(this::getCandlesAndBuildChart, this::addTicker);
 
+    private BiConsumer<MainTabSection, List<Market>> mainTabSectionFunction;
+
+    private ExchangeTab<List<Market>> exchangeTab;
+
     public ExchangeTab create() {
-        return ExchangeTab.create(mainTabSection, sideTabSection);
+        exchangeTab =  ExchangeTab.create(mainTabSection, sideTabSection,
+                mainTabSectionFunction, idexHttpService.allMarkets());
+
+        exchangeTab.setMarketsDropdownFunction();
+        return exchangeTab;
     }
 
     @Override
     public void afterPropertiesSet() {
 
-        idexHttpService.allMarkets()
-                .doOnSuccess(marketList -> {
-                    mainTabSection.getIdexTokens().setItems(marketList.stream().map(market -> market.getMarket()));
-                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
-                })
-                .subscribe();
+        mainTabSectionFunction = (mainTabSectionVal, marketList) ->
+                mainTabSection.tokenComboBox().setItems(marketList.stream().map(market -> market.getMarket()));
 
         showExchangeInfo();
     }
