@@ -14,7 +14,7 @@ import com.vaadin.flow.component.tabs.Tabs;
 public class DrawerContent extends VerticalLayout {
     public DrawerContent() {
 
-        final Tabs mainTabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Token Info"));
+        final Tabs mainTabs = new Tabs(new Tab("Basic DEX Info"), new Tab("DeFi Info"));
         mainTabs.setOrientation(Tabs.Orientation.VERTICAL);
         setSizeFull();
         getThemeList().set("spacing-s", true);

@@ -1,5 +1,6 @@
 package app.kandila.idex.view.navbar;
 
+import app.kandila.idex.view.menu.NotificationMenu;
 import app.kandila.idex.view.menu.ProfileMenu;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -10,17 +11,26 @@ import static com.vaadin.flow.component.icon.VaadinIcon.USER;
 import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 
 public class RightMenu extends HorizontalLayout {
+    private final ProfileMenu profileMenu;
+
+    private final NotificationMenu notificationMenu;
+
     private RightMenu() {
 
         final var userMenuButton = new Button(USER.create());
-        final ProfileMenu contextMenu = ProfileMenu.create();
-        contextMenu.setTarget(userMenuButton);
+        final var notificationButton = new Button(BELL_O.create());
+        final var walletButton = new Button(WALLET.create());
+        walletButton.setEnabled(false);
+
+        profileMenu = ProfileMenu.create(userMenuButton);
+        notificationMenu = NotificationMenu.create(notificationButton);
 
         setJustifyContentMode(FlexComponent.JustifyContentMode.END);
         setAlignItems(FlexComponent.Alignment.END);
         setPadding(true);
         setClassName("pull-right");
-        add(new Button(BELL_O.create()), new Button(WALLET.create()), userMenuButton);
+
+        add(notificationButton, walletButton, userMenuButton);
     }
 
     public static RightMenu create() {
