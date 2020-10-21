@@ -17,7 +17,8 @@ public class ExchangeTab extends SplitLayout {
 
         addToPrimary(mainTabSection);
         addToSecondary(sideTabSection);
-        setSecondaryStyle("maxWidth", "200px");
+        setSecondaryStyle("maxWidth", "250px");
+        setSecondaryStyle("background-color", "#f9f9f9");
     }
 
     public static ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection) {

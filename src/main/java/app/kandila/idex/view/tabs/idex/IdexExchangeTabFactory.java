@@ -116,7 +116,7 @@ public class IdexExchangeTabFactory implements InitializingBean {
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
 
         mainTabSection.showLoading();
-        
+
         idexHttpService.candles(market)
                 .doOnSuccess(candlesResponses -> {
 
@@ -129,6 +129,7 @@ public class IdexExchangeTabFactory implements InitializingBean {
 
                     final ApexChartsBuilder candleStickChartBuilder = buildCandleStickChart(seriesData)
                             .withTitle(TitleSubtitleBuilder.get().withText(market).build())
+
                             .withPlotOptions(PlotOptionsBuilder.get()
                                     .withCandlestick(CandlestickBuilder.get()
                                             .withColors(ColorsBuilder.get()

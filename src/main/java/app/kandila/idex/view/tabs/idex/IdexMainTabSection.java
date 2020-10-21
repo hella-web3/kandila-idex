@@ -18,10 +18,6 @@ import java.util.function.BiConsumer;
 public class IdexMainTabSection extends MainTabSection {
     final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
-    private Label loadingText = new Label("");
-
-    private ProgressBar progressBar = new ProgressBar();
-
     private ComboBox<String> idexTokens = new ComboBox<>();
 
     private VerticalLayout currentChart = CenterVertLayout.create();
@@ -35,13 +31,8 @@ public class IdexMainTabSection extends MainTabSection {
     private IdexMainTabSection(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
         super();
 
-        progressBar.setIndeterminate(true);
-        progressBar.setVisible(false);
-        loadingText.setText("Loading Chart...");
-        loadingText.setVisible(false);
         this.buttonValueChange = buttonValueChange;
         this.showTickerButtonFunction = showTickerButtonFunction;
-
 
         add(tickerLayout, currentChart);
 
@@ -73,16 +64,6 @@ public class IdexMainTabSection extends MainTabSection {
         remove(currentChart);
         currentChart = verticalLayout;
         add(currentChart);
-    }
-
-    public void showLoading() {
-        progressBar.setVisible(true);
-        loadingText.setVisible(true);
-    }
-
-    public void hideLoading() {
-        progressBar.setVisible(false);
-        loadingText.setVisible(false);
     }
 
     public ComboBox<String> getIdexTokens() {
