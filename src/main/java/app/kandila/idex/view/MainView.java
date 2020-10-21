@@ -3,7 +3,7 @@ package app.kandila.idex.view;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.navbar.LeftMenu;
 import app.kandila.idex.view.navbar.RightMenu;
-import app.kandila.idex.view.tabs.IdexMainTab;
+import app.kandila.idex.view.tabs.idex.IdexExchangeTabFactory;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.html.Image;
@@ -27,24 +27,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 @PWA(name = "Kandila Main", shortName = "Kandila", enableInstallPrompt = false)
 public class MainView extends AppLayout implements InitializingBean {
     @Autowired
-    private IdexMainTab idexMainTab;
+    private IdexExchangeTabFactory idexExchangeTabFactory;
 
     private VerticalLayout mainContentSection;
 
     public MainView() {
 
         setPrimarySection(Section.NAVBAR);
-
-
         addToNavbar(LeftMenu.create(), RightMenu.create());
+        setDrawerOpened(false);
+
+        final Tabs tabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Charts"));
+        tabs.setOrientation(Tabs.Orientation.VERTICAL);
+        addToDrawer(new DrawerContent());
     }
 
     @Override
     public void afterPropertiesSet() {
-        final Tabs tabs = new Tabs(new Tab("Basic DEX Info"), new Tab("Charts"));
-        tabs.setOrientation(Tabs.Orientation.VERTICAL);
-        addToDrawer(new DrawerContent());
-
+        
         mainContentSection = createMainContentPage();
         setContent(mainContentSection);
     }
@@ -63,7 +63,7 @@ public class MainView extends AppLayout implements InitializingBean {
         mainSectionTabLayout.add(dexTabs);
 
         final var mainSectionLayout = CenterHorLayout.create();
-        mainSectionLayout.add(idexMainTab);
+        mainSectionLayout.add(idexExchangeTabFactory.create());
         mainSectionLayout.setWidthFull();
         mainSectionLayout.setHeightFull();
 
