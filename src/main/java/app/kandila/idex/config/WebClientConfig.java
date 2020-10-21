@@ -10,11 +10,19 @@ import java.net.URI;
 public class WebClientConfig {
     private static final String IDEX_HTTPS_V2_BASE_URL = "https://api-sandbox.idex.io/";
 
+    private static final String LOOPRING_HTTPS_V2_BASE_URL = "https://api.loopring.io/api";
+
     private final URI idexWssBaseUri = URI.create(IDEX_HTTPS_V2_BASE_URL);
 
     @Bean
-    public WebClient webClient() {
+    public WebClient idexWebClient() {
 
         return WebClient.create(IDEX_HTTPS_V2_BASE_URL);
+    }
+
+    @Bean
+    public WebClient loopringWebClient() {
+
+        return WebClient.create(LOOPRING_HTTPS_V2_BASE_URL);
     }
 }

@@ -1,14 +1,8 @@
 package app.kandila.idex;
 
-import app.kandila.idex.service.IdexHttpServiceImpl;
-import app.kandila.idex.service.IdexRsocketWssService;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.server.VaadinService;
-import com.vaadin.flow.server.VaadinSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration;

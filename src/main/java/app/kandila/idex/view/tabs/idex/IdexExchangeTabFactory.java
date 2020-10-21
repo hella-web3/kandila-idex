@@ -1,6 +1,6 @@
 package app.kandila.idex.view.tabs.idex;
 
-import app.kandila.idex.service.IdexHttpServiceImpl;
+import app.kandila.idex.service.idex.IdexHttpServiceImpl;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.ExchangeTab;
