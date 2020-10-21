@@ -70,7 +70,7 @@ public class IdexExchangeTabFactory implements InitializingBean {
                 .doOnSuccess(exchange -> {
 
                     final var exchangeInfo = new VerticalLayout(
-                            new HorizontalLayout(FontAwesome.Solid.HOME.create(), new Label("https://idex.market/")),
+                            new HorizontalLayout(FontAwesome.Solid.HOME.create(), new Label("https://exchange.idex.io/")),
                             new HorizontalLayout(FontAwesome.Solid.CLOCK.create(), new Label(exchange.getServerTime() + "")),
                             new HorizontalLayout(FontAwesome.Brands.ETHEREUM.create(), new Label(exchange.getEthereumDepositContractAddress())),
                             new HorizontalLayout(FontAwesome.Solid.DOLLAR_SIGN.create(), new Label(exchange.getEthUsdPrice())),

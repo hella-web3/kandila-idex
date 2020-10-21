@@ -1,32 +1,38 @@
 package app.kandila.idex.view.tabs;
 
-import app.kandila.idex.view.common.CenterVertLayout;
-import app.kandila.idex.view.common.NewTabAnchor;
 import com.vaadin.flow.component.details.Details;
-import com.vaadin.flow.component.html.Anchor;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 public abstract class SideTabSection extends VerticalLayout {
     private Details infoDetails;
 
+    private Details socialAndLinksDetails;
+
     private VerticalLayout infoLayout;
 
-    public SideTabSection() {
+    private VerticalLayout socialAndLinksLayout;
+
+    public SideTabSection(HorizontalLayout[] socialLinks) {
         super();
 
-        infoLayout = createInfoLayout();
+        infoLayout = createLayout();
         infoDetails = createInfoDetails(infoLayout);
+        socialAndLinksLayout = createSocialAndLinksLayout(socialLinks);
+        socialAndLinksDetails = createSocialAndLinksDetails(socialAndLinksLayout);
 
-        add(infoDetails);
+        add(infoDetails, socialAndLinksDetails);
     }
 
-    protected static Details createInfoDetails(VerticalLayout infoLayout) {
+    private static Details createInfoDetails(VerticalLayout infoLayout) {
         return new Details("IDEX Exchange Info", infoLayout);
     }
 
-    protected static VerticalLayout createInfoLayout() {
+    private static Details createSocialAndLinksDetails(VerticalLayout socialAndLinksLayout) {
+        return new Details("Social & Links", socialAndLinksLayout);
+    }
+
+    private static VerticalLayout createLayout() {
 
         final var vertLayout = new VerticalLayout();
 
@@ -35,5 +41,12 @@ public abstract class SideTabSection extends VerticalLayout {
 
     public VerticalLayout getInfoLayout() {
         return infoLayout;
+    }
+
+    public VerticalLayout createSocialAndLinksLayout(HorizontalLayout[] links) {
+        final var vertLayout = new VerticalLayout();
+        vertLayout.add(links);
+
+        return vertLayout;
     }
 }
