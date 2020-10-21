@@ -5,6 +5,7 @@ import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.ExchangeTab;
 import app.kandila.idex.view.tabs.SideTabSection;
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
@@ -20,35 +21,34 @@ import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
-import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
-import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
-import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
-import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Optional;
+
+import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
+import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements InitializingBean {
-    private SideTabSection idexInfoLayout = IdexSideTabSection.create();
-
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
+
+    private SideTabSection sideTabSection = IdexSideTabSection.create();
 
     private IdexMainTabSection mainTabSection = IdexMainTabSection.create(this::getCandlesAndBuildChart, this::addTicker);
 
     public ExchangeTab create() {
-        return ExchangeTab.create(mainTabSection, idexInfoLayout);
+        return ExchangeTab.create(mainTabSection, sideTabSection);
     }
 
     @Override
@@ -60,29 +60,36 @@ public class IdexExchangeTabFactory implements InitializingBean {
                     Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
                 })
                 .subscribe();
+
+        showExchangeInfo();
+    }
+
+    private void showExchangeInfo() {
+
+        idexHttpService.exchange()
+                .doOnSuccess(exchange -> {
+
+                    final var exchangeInfo = new VerticalLayout(
+                            new HorizontalLayout(FontAwesome.Solid.HOME.create(), new Label("https://idex.market/")),
+                            new HorizontalLayout(FontAwesome.Solid.CLOCK.create(), new Label(exchange.getServerTime() + "")),
+                            new HorizontalLayout(FontAwesome.Brands.ETHEREUM.create(), new Label(exchange.getEthereumDepositContractAddress())),
+                            new HorizontalLayout(FontAwesome.Solid.DOLLAR_SIGN.create(), new Label(exchange.getEthUsdPrice())),
+                            new HorizontalLayout(FontAwesome.Solid.GAS_PUMP.create(), new Label(exchange.getGasPrice())),
+                            new HorizontalLayout(new Label("Maker Fee"), new Label(exchange.getMakerFeeRate()), FontAwesome.Solid.PERCENT.create()),
+                            new HorizontalLayout(new Label("Taker Fee"), new Label(exchange.getTakerFeeRate()), FontAwesome.Solid.PERCENT.create()),
+                            new HorizontalLayout(new Label("Maker Trade Min"), new Label(exchange.getMakerTradeMinimum())),
+                            new HorizontalLayout(new Label("Volume"), new Label(exchange.getVolume24hUsd())),
+                            new HorizontalLayout(new Label("Withdrawl Min"), new Label(exchange.getWithdrawMinimum()))
+                    );
+
+                    sideTabSection.getInfoLayout().add(exchangeInfo);
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
+                }).log().subscribe();
     }
 
     private void addTicker(VaadinService vaadinService, UI currentUI) {
 
-        final Icon spinner = new Icon(VaadinIcon.ROTATE_RIGHT);
-        final var animator = Animator.init(currentUI);
-
-        currentUI.access(() -> {
-            animator.prepareComponent(spinner)
-                    .registerEntranceAnimation(AnimationBuilder
-                            .createBuilder()
-                            .create(AnimationTypes.EntranceAnimation.class)
-                            .withEffect(EntranceEffect.vortexIn));
-
-            animator.prepareComponent(spinner)
-                    .removeWithAnimation(AnimationBuilder
-                            .createBuilder()
-                            .create(AnimationTypes.ExitAnimation.class)
-                            .withEffect(ExitEffect.vortexOut));
-
-            mainTabSection.getTickerLayout().add(spinner);
-            currentUI.push();
-        });
+        final Icon spinner = setSpinner(currentUI, mainTabSection);
 
         idexHttpService.marketsFlux()
                 .delaySubscription(Duration.ofMillis(100))
@@ -169,9 +176,5 @@ public class IdexExchangeTabFactory implements InitializingBean {
                                 .withEnabled(true)
                                 .build())
                         .build());
-    }
-
-    public String getISOString(long l) {
-        return Instant.ofEpochMilli(l).toString();
     }
 }

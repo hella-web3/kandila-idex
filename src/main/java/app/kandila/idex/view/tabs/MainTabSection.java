@@ -1,15 +1,27 @@
 package app.kandila.idex.view.tabs;
 
+import app.kandila.idex.view.common.CenterHorLayout;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Label;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import de.mekaso.vaadin.addon.compani.Animator;
+import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
+import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
+import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
+import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 public abstract class MainTabSection extends VerticalLayout {
-    protected Label loadingText = new Label("");
+    protected final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
-    protected ProgressBar progressBar = new ProgressBar();
+    protected final Label loadingText = new Label("");
+
+    protected final ProgressBar progressBar = new ProgressBar();
 
     public MainTabSection() {
         super();
@@ -18,7 +30,7 @@ public abstract class MainTabSection extends VerticalLayout {
         progressBar.setVisible(false);
         loadingText.setText("Loading Chart...");
         loadingText.setVisible(false);
-        
+
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
         setAlignSelf(Alignment.CENTER);
@@ -27,6 +39,29 @@ public abstract class MainTabSection extends VerticalLayout {
         setMargin(true);
         setWidthFull();
         setHeightFull();
+    }
+
+    public static Icon setSpinner(UI currentUI, MainTabSection mainTabSection) {
+        final Icon spinner = new Icon(VaadinIcon.ROTATE_RIGHT);
+        final var animator = Animator.init(currentUI);
+
+        currentUI.access(() -> {
+            animator.prepareComponent(spinner)
+                    .registerEntranceAnimation(AnimationBuilder
+                            .createBuilder()
+                            .create(AnimationTypes.EntranceAnimation.class)
+                            .withEffect(EntranceEffect.vortexIn));
+
+            animator.prepareComponent(spinner)
+                    .removeWithAnimation(AnimationBuilder
+                            .createBuilder()
+                            .create(AnimationTypes.ExitAnimation.class)
+                            .withEffect(ExitEffect.vortexOut));
+
+            mainTabSection.getTickerLayout().add(spinner);
+            currentUI.push();
+        });
+        return spinner;
     }
 
     protected abstract Button createButton();
@@ -39,5 +74,9 @@ public abstract class MainTabSection extends VerticalLayout {
     public void hideLoading() {
         progressBar.setVisible(false);
         loadingText.setVisible(false);
+    }
+
+    public HorizontalLayout getTickerLayout() {
+        return tickerLayout;
     }
 }

@@ -2,6 +2,7 @@ package app.kandila.idex.service;
 
 import app.kandila.idex.model.idex.rest.Asset;
 import app.kandila.idex.model.idex.rest.CandlesResponse;
+import app.kandila.idex.model.idex.rest.Exchange;
 import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.model.idex.rest.Ticker;
 import app.kandila.idex.model.idex.rest.Time;
@@ -52,6 +53,13 @@ public class IdexHttpServiceImpl {
                 .exchange()
                 .flatMap(clientResponse -> clientResponse.bodyToMono(new ParameterizedTypeReference<List<Asset>>() {
                 }));
+    }
+
+    public Mono<Exchange> exchange() {
+        return webClient.get()
+                .uri("/v1/exchange")
+                .exchange()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(Exchange.class));
     }
 
     public Mono<List<CandlesResponse>> candles(String market) {

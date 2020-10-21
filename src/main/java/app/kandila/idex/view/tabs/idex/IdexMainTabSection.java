@@ -16,13 +16,10 @@ import com.vaadin.flow.server.VaadinService;
 import java.util.function.BiConsumer;
 
 public class IdexMainTabSection extends MainTabSection {
-    final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
     private ComboBox<String> idexTokens = new ComboBox<>();
 
     private VerticalLayout currentChart = CenterVertLayout.create();
-
-    private SideTabSection idexInfoLayout = IdexSideTabSection.create();
 
     private ButtonValueChange buttonValueChange;
 
