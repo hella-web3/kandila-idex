@@ -3,18 +3,18 @@ package app.kandila.idex.view.tabs.loopring;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
 import app.kandila.idex.view.tabs.ExchangeTab;
+import app.kandila.idex.view.tabs.ExchangeTabFactory;
 import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.function.BiConsumer;
 
 @SpringComponent
-public class LoopringExchangeTabFactory implements InitializingBean {
+public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket> {
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
 
@@ -26,6 +26,7 @@ public class LoopringExchangeTabFactory implements InitializingBean {
 
     private ExchangeTab<LoopringMarket> exchangeTab;
 
+    @Override
     public ExchangeTab<LoopringMarket> create() {
         exchangeTab = ExchangeTab
                 .create(mainTabSection, sideTabSection, mainTabSectionFunction, loopringHttpService.markets());
@@ -43,7 +44,8 @@ public class LoopringExchangeTabFactory implements InitializingBean {
         showExchangeInfo();
     }
 
-    private void showExchangeInfo() {
+    @Override
+    public void showExchangeInfo() {
 
 
     }

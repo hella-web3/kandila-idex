@@ -6,6 +6,7 @@ import app.kandila.idex.service.idex.IdexHttpServiceImpl;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.ExchangeTab;
+import app.kandila.idex.view.tabs.ExchangeTabFactory;
 import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
@@ -46,7 +47,7 @@ import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
 
 @SpringComponent
-public class IdexExchangeTabFactory implements InitializingBean {
+public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>> {
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
@@ -58,6 +59,7 @@ public class IdexExchangeTabFactory implements InitializingBean {
 
     private ExchangeTab<List<Market>> exchangeTab;
 
+    @Override
     public ExchangeTab<List<Market>> create() {
         exchangeTab =  ExchangeTab.create(mainTabSection, sideTabSection,
                 mainTabSectionFunction, idexHttpService.allMarkets());
@@ -75,7 +77,8 @@ public class IdexExchangeTabFactory implements InitializingBean {
         showExchangeInfo();
     }
 
-    private void showExchangeInfo() {
+    @Override
+    public void showExchangeInfo() {
 
         idexHttpService.exchange()
                 .doOnSuccess(exchange -> {
@@ -171,21 +174,5 @@ public class IdexExchangeTabFactory implements InitializingBean {
                         UI.getCurrent().push();
                     });
                 }).log().subscribe();
-    }
-
-    private ApexChartsBuilder buildCandleStickChart(Series[] seriesData) {
-        return ApexChartsBuilder.get()
-                .withChart(ChartBuilder.get()
-                        .withType(Type.candlestick)
-                        .build())
-                .withSeries(seriesData)
-                .withXaxis(XAxisBuilder.get()
-                        .withType(XAxisType.datetime)
-                        .build())
-                .withYaxis(YAxisBuilder.get()
-                        .withTooltip(TooltipBuilder.get()
-                                .withEnabled(true)
-                                .build())
-                        .build());
     }
 }
