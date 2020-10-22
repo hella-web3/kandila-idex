@@ -5,20 +5,25 @@ import app.kandila.idex.view.common.CenterVertLayout;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.IronIcon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.StreamResource;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
-import de.mekaso.vaadin.addon.compani.effect.Delay;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.Speed;
+import org.springframework.core.io.ClassPathResource;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.Optional;
+
+import static java.lang.String.format;
 
 public class PriceBlock extends Div {
     HorizontalLayout headerBlock = CenterHorLayout.create();
@@ -45,14 +50,32 @@ public class PriceBlock extends Div {
         return new PriceBlockBuilder(animator, open, close);
     }
 
-    public static IronIcon getIcon(String label) {
-        if (label.contains("ETH")) {
-            return FontAwesome.Brands.ETHEREUM.create();
-        } else if (label.contains("BTC")) {
-            return FontAwesome.Brands.BITCOIN.create();
+    public static Image getIconImage(String label) {
+
+        StreamResource resource;
+        String tokenName;
+        ClassPathResource imgFile = null;
+        try {
+            tokenName = label.split("-")[0];
+            imgFile = new ClassPathResource(format("tokens-32/%s.png", tokenName).toLowerCase());
+            final var bytes = new ByteArrayInputStream(imgFile.getInputStream().readAllBytes());
+            resource = new StreamResource("dummyImageName.jpg", () -> bytes);
+        } catch (IOException e) {
+
+            try {
+                tokenName = label.split("-")[1];
+                imgFile = new ClassPathResource(format("tokens-32/%s.png", tokenName).toLowerCase());
+                ByteArrayInputStream bytes;
+                bytes = new ByteArrayInputStream(imgFile.getInputStream().readAllBytes());
+                resource = new StreamResource("dummyImageName.jpg", () -> bytes);
+            } catch (IOException ioException) {
+                return new Image();
+            }
         }
 
-        return FontAwesome.Solid.COINS.create();
+        final var image = new Image(resource, "");
+
+        return image;
     }
 
     public static class PriceBlockBuilder {
@@ -105,6 +128,13 @@ public class PriceBlock extends Div {
 
             pb.setClassName("basic-panel");
 
+            if (open.isEmpty()) {
+                open = "0";
+            }
+            if (close.isEmpty()) {
+                close = "0";
+            }
+
             if (Double.parseDouble(open) >= Double.parseDouble(close)) {
                 deltaDirection = DeltaDirection.NEGATIVE;
             } else {
@@ -140,7 +170,7 @@ public class PriceBlock extends Div {
                     break;
             }
 
-            headerBlock.add(getIcon(label.getText()), label);
+            headerBlock.add(getIconImage(label.getText()), label);
             deltaLine.add(delta, FontAwesome.Solid.PERCENTAGE.create(), deltaIcon);
             priceBlock.add(headerBlock, new Hr(), price, deltaLine);
 
