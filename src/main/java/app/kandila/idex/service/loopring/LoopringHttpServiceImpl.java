@@ -1,5 +1,6 @@
 package app.kandila.idex.service.loopring;
 
+import app.kandila.idex.model.loopring.LoopringExchange;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.model.loopring.LoopringMarketData;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +16,19 @@ public class LoopringHttpServiceImpl {
 
     public Mono<LoopringMarket> markets() {
 
-        System.out.println("loopringWebClient = " + loopringWebClient);
-
         return loopringWebClient.get()
                 .uri("/v2/exchange/markets")
                 .exchange()
                 .log()
                 .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringMarket.class));
+    }
+
+    public Mono<LoopringExchange> exchange() {
+
+        return loopringWebClient.get()
+                .uri("/v2/exchange/info")
+                .exchange()
+                .log()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringExchange.class));
     }
 }

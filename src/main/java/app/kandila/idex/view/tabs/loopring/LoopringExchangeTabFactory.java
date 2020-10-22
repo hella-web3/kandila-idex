@@ -2,15 +2,21 @@ package app.kandila.idex.view.tabs.loopring;
 
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
+import app.kandila.idex.view.tabs.ExchangeInfoDetails;
 import app.kandila.idex.view.tabs.ExchangeTab;
 import app.kandila.idex.view.tabs.ExchangeTabFactory;
 import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Label;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @SpringComponent
@@ -46,7 +52,16 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
     @Override
     public void showExchangeInfo() {
+        loopringHttpService.exchange()
+                .doOnSuccess(exchange -> {
 
+                    final var exchangeInfoDetails = ExchangeInfoDetails.create()
+                            .home("https://loopring.io/")
+                            .address(exchange.getData().getExchangeAddress());
+
+                    sideTabSection.getInfoLayout().add(exchangeInfoDetails);
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
+                }).log().subscribe();
 
     }
 
