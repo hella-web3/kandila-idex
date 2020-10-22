@@ -54,7 +54,7 @@ public class PriceBlock extends Div {
 
         StreamResource resource;
         String tokenName;
-        ClassPathResource imgFile = null;
+        ClassPathResource imgFile;
         try {
             tokenName = label.split("-")[0];
             imgFile = new ClassPathResource(format("tokens-32/%s.png", tokenName).toLowerCase());
