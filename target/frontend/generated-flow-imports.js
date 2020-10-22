@@ -16,12 +16,12 @@ import $css_2 from '@vaadin/flow-frontend/loading.io/transition.min.css';
 addCssBlock(`<custom-style><style>${$css_2}</style></custom-style>`);
 import $css_3 from '@vaadin/flow-frontend/mekaso/compani/compani.css';
 addCssBlock(`<custom-style><style>${$css_3}</style></custom-style>`);
-import $css_4 from '@vaadin/flow-frontend/viewtransitions/animations.css';
-addCssBlock(`<custom-style><style>${$css_4}</style></custom-style>`);
-import $css_5 from '@vaadin/flow-frontend/css/main-view.css';
+import $css_4 from '@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper-styles.css';
+addCssBlock(`<dom-module id="apex-charts-style"><template><style>${$css_4}</style></template></dom-module>`);
+import $css_5 from '@vaadin/flow-frontend/viewtransitions/animations.css';
 addCssBlock(`<custom-style><style>${$css_5}</style></custom-style>`);
-import $css_6 from '@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper-styles.css';
-addCssBlock(`<dom-module id="apex-charts-style"><template><style>${$css_6}</style></template></dom-module>`);
+import $css_6 from '@vaadin/flow-frontend/css/main-view.css';
+addCssBlock(`<custom-style><style>${$css_6}</style></custom-style>`);
 
 import '@polymer/iron-icon/iron-icon.js';
 import '@polymer/iron-list/iron-list.js';
