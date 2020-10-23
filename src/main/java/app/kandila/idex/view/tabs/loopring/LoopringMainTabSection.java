@@ -8,31 +8,17 @@ import com.vaadin.flow.server.VaadinService;
 import java.util.function.BiConsumer;
 
 public class LoopringMainTabSection extends MainTabSection {
-    private BiConsumer<VaadinService, UI> showTickerButtonFunction;
 
-    private LoopringMainTabSection(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
-        super();
+    private LoopringMainTabSection(ButtonValueChange buttonValueChange,
+                                   BiConsumer<VaadinService, UI> showTickerButtonFunction) {
 
-        this.buttonValueChange = buttonValueChange;
-        this.showTickerButtonFunction = showTickerButtonFunction;
-
-        tokensComboBox.setLabel("Loopring Markets");
-        tokensComboBox.addValueChangeListener(onChange ->
-                buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
-        );
+        super(buttonValueChange, showTickerButtonFunction, "Loopring Markets");
 
         add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
-    public static LoopringMainTabSection create(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
+    public static LoopringMainTabSection create(ButtonValueChange buttonValueChange,
+                                                BiConsumer<VaadinService, UI> showTickerButtonFunction) {
         return new LoopringMainTabSection(buttonValueChange, showTickerButtonFunction);
-    }
-
-    @Override
-    protected Button createButton() {
-        final var button = new Button("View Trading Pairs");
-        button.addClickListener(onClick -> showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
-
-        return button;
     }
 }

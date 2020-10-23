@@ -2,39 +2,21 @@ package app.kandila.idex.view.tabs.idex;
 
 import app.kandila.idex.view.tabs.MainTabSection;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.server.VaadinService;
 
 import java.util.function.BiConsumer;
 
 public class IdexMainTabSection extends MainTabSection {
+    private IdexMainTabSection(ButtonValueChange buttonValueChange,
+                               BiConsumer<VaadinService, UI> showTickerButtonFunction) {
 
-    private BiConsumer<VaadinService, UI> showTickerButtonFunction;
-
-    private IdexMainTabSection(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
-        super();
-
-        this.buttonValueChange = buttonValueChange;
-        this.showTickerButtonFunction = showTickerButtonFunction;
-
-        tokensComboBox.setLabel("IDEX Markets");
-        tokensComboBox.addValueChangeListener(onChange ->
-                buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
-        );
+        super(buttonValueChange, showTickerButtonFunction, "IDEX Markets");
 
         add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
-    public static IdexMainTabSection create(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
+    public static IdexMainTabSection create(ButtonValueChange buttonValueChange,
+                                            BiConsumer<VaadinService, UI> showTickerButtonFunction) {
         return new IdexMainTabSection(buttonValueChange, showTickerButtonFunction);
-    }
-
-    @Override
-    protected Button createButton() {
-        final var button = new Button("View Trading Pairs");
-        button.addClickListener(onClick -> showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
-
-        return button;
     }
 }

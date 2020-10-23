@@ -21,8 +21,10 @@ import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
+import java.util.function.BiConsumer;
+
 public abstract class MainTabSection extends VerticalLayout {
-    protected final HorizontalLayout tickerLayout = CenterHorLayout.create();
+    protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
     protected final Label loadingText = new Label("");
 
@@ -36,8 +38,20 @@ public abstract class MainTabSection extends VerticalLayout {
 
     protected Scroller scroller;
 
-    public MainTabSection() {
+    protected BiConsumer<VaadinService, UI> showTickerButtonFunction;
+
+    public MainTabSection(ButtonValueChange buttonValueChange,
+                          BiConsumer<VaadinService, UI> showTickerButtonFunction,
+                          String tokenComboBoxLabel) {
         super();
+
+        this.buttonValueChange = buttonValueChange;
+        this.showTickerButtonFunction = showTickerButtonFunction;
+
+        tokensComboBox.setLabel(tokenComboBoxLabel);
+        tokensComboBox.addValueChangeListener(onChange ->
+                buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
+        );
 
         scroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
         scroller.setWidthFull();
@@ -81,7 +95,13 @@ public abstract class MainTabSection extends VerticalLayout {
         return spinner;
     }
 
-    protected abstract Button createButton();
+    protected Button createButton() {
+        final var button = new Button("View Trading Pairs");
+        button.addClickListener(onClick ->
+                showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
+
+        return button;
+    }
 
     public void showLoading() {
         progressBar.setVisible(true);
