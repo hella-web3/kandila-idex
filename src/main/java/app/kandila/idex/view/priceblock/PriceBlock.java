@@ -2,7 +2,6 @@ package app.kandila.idex.view.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
-import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
@@ -23,6 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Optional;
 
+import static java.lang.Double.parseDouble;
 import static java.lang.String.format;
 
 public class PriceBlock extends Div {
@@ -42,7 +42,7 @@ public class PriceBlock extends Div {
 
     private DeltaDirection deltaDirection;
 
-    PriceBlock(Animator animator, String open, String close) {
+    PriceBlock() {
         super();
     }
 
@@ -118,14 +118,13 @@ public class PriceBlock extends Div {
         }
 
         public PriceBlockBuilder setDelta(String delta) {
-            this.delta = new Label(delta);
+            this.delta = new Label(delta + "%");
             return this;
         }
 
         public PriceBlock build() {
 
-            final PriceBlock pb = new PriceBlock(animator, open, close);
-
+            final PriceBlock pb = new PriceBlock();
             pb.setClassName("basic-panel");
 
             if (open.isEmpty()) {
@@ -135,7 +134,7 @@ public class PriceBlock extends Div {
                 close = "0";
             }
 
-            if (Double.parseDouble(open) >= Double.parseDouble(close)) {
+            if (parseDouble(open) >= parseDouble(close)) {
                 deltaDirection = DeltaDirection.NEGATIVE;
             } else {
                 deltaDirection = DeltaDirection.POSITIVE;
@@ -145,33 +144,19 @@ public class PriceBlock extends Div {
                 case POSITIVE:
                     deltaIcon = new Icon(VaadinIcon.ANGLE_UP);
                     deltaIcon.setColor("#008000");
+                    this.price.setClassName("delta-up");
+                    this.delta.setClassName("delta-up");
                     break;
                 case NEGATIVE:
                     deltaIcon = new Icon(VaadinIcon.ANGLE_DOWN);
                     deltaIcon.setColor("#ff0000");
-                    break;
-            }
-
-            switch (deltaDirection) {
-                case POSITIVE:
-                    this.price.setClassName("delta-up");
-                    break;
-                case NEGATIVE:
                     this.price.setClassName("delta-down");
-                    break;
-            }
-
-            switch (deltaDirection) {
-                case POSITIVE:
-                    this.delta.setClassName("delta-up");
-                    break;
-                case NEGATIVE:
                     this.delta.setClassName("delta-down");
                     break;
             }
 
             headerBlock.add(getIconImage(label.getText()), label);
-            deltaLine.add(delta, FontAwesome.Solid.PERCENTAGE.create(), deltaIcon);
+            deltaLine.add(delta, deltaIcon);
             priceBlock.add(headerBlock, new Hr(), price, deltaLine);
 
             pb.add(priceBlock);

@@ -86,7 +86,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                 VaadinService.setCurrent(vaadinService);
 
                                 loopringTicker.getData().stream()
-                                        .forEach(ticker -> {
+                                        .forEach(ticker ->
                                             currentUI.access(() -> {
 
                                                 final PriceBlock priceBlock = PriceBlock
@@ -95,11 +95,11 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                         .setPrice(ticker.getHighestBidPrice())
                                                         .setDelta("").build();
 
-                                                mainTabSection.getTickerLayout().remove(spinner);
-                                                mainTabSection.getTickerLayout().add(priceBlock);
+                                                mainTabSection.removeFromTicker(spinner);
+                                                mainTabSection.addToTicker(priceBlock);
                                                 currentUI.push();
-                                            });
-                                        });
+                                            })
+                                        );
                             }).log().subscribe();
                 });
     }

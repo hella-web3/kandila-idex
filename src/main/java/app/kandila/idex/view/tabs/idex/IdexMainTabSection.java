@@ -18,8 +18,6 @@ public class IdexMainTabSection extends MainTabSection {
         this.buttonValueChange = buttonValueChange;
         this.showTickerButtonFunction = showTickerButtonFunction;
 
-        add(tickerLayout, currentChart);
-
         tokensComboBox.setLabel("IDEX Markets");
         tokensComboBox.addValueChangeListener(onChange ->
                 buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
@@ -32,13 +30,9 @@ public class IdexMainTabSection extends MainTabSection {
         return new IdexMainTabSection(buttonValueChange, showTickerButtonFunction);
     }
 
-    public HorizontalLayout getTickerLayout() {
-        return tickerLayout;
-    }
-
     @Override
     protected Button createButton() {
-        final var button = new Button("View Tokens");
+        final var button = new Button("View Trading Pairs");
         button.addClickListener(onClick -> showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
 
         return button;

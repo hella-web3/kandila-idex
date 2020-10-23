@@ -2,6 +2,7 @@ package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -10,6 +11,7 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
@@ -20,21 +22,26 @@ import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 public abstract class MainTabSection extends VerticalLayout {
-
-    protected MainTabSection.ButtonValueChange buttonValueChange;
-
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create();
 
     protected final Label loadingText = new Label("");
 
     protected final ProgressBar progressBar = new ProgressBar();
 
+    protected MainTabSection.ButtonValueChange buttonValueChange;
+
     protected VerticalLayout currentChart = CenterVertLayout.create();
 
     protected ComboBox<String> tokensComboBox = new ComboBox<>();
 
+    protected Scroller scroller;
+
     public MainTabSection() {
         super();
+
+        scroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
+        scroller.setWidthFull();
+        add(scroller, currentChart);
 
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
@@ -68,7 +75,7 @@ public abstract class MainTabSection extends VerticalLayout {
                             .create(AnimationTypes.ExitAnimation.class)
                             .withEffect(ExitEffect.vortexOut));
 
-            mainTabSection.getTickerLayout().add(spinner);
+            mainTabSection.addToTicker(spinner);
             currentUI.push();
         });
         return spinner;
@@ -86,8 +93,12 @@ public abstract class MainTabSection extends VerticalLayout {
         loadingText.setVisible(false);
     }
 
-    public HorizontalLayout getTickerLayout() {
-        return tickerLayout;
+    public void removeFromTicker(Component component) {
+        tickerLayout.remove(component);
+    }
+
+    public void addToTicker(Component component) {
+        tickerLayout.add(component);
     }
 
     public ComboBox<String> tokenComboBox() {

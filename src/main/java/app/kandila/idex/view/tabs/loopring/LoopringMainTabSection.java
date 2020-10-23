@@ -1,18 +1,13 @@
 package app.kandila.idex.view.tabs.loopring;
 
-import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.tabs.MainTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 
 import java.util.function.BiConsumer;
 
 public class LoopringMainTabSection extends MainTabSection {
-
     private BiConsumer<VaadinService, UI> showTickerButtonFunction;
 
     private LoopringMainTabSection(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
@@ -20,8 +15,6 @@ public class LoopringMainTabSection extends MainTabSection {
 
         this.buttonValueChange = buttonValueChange;
         this.showTickerButtonFunction = showTickerButtonFunction;
-
-        add(tickerLayout, currentChart);
 
         tokensComboBox.setLabel("Loopring Markets");
         tokensComboBox.addValueChangeListener(onChange ->
@@ -33,10 +26,6 @@ public class LoopringMainTabSection extends MainTabSection {
 
     public static LoopringMainTabSection create(ButtonValueChange buttonValueChange, BiConsumer<VaadinService, UI> showTickerButtonFunction) {
         return new LoopringMainTabSection(buttonValueChange, showTickerButtonFunction);
-    }
-
-    public HorizontalLayout getTickerLayout() {
-        return tickerLayout;
     }
 
     @Override

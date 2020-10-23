@@ -113,8 +113,8 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>> 
                                                 .setPrice(ticker.getClose())
                                                 .setDelta(ticker.getPercentChange()).build();
 
-                                        mainTabSection.getTickerLayout().remove(spinner);
-                                        mainTabSection.getTickerLayout().add(priceBlock);
+                                        mainTabSection.removeFromTicker(spinner);
+                                        mainTabSection.addToTicker(priceBlock);
                                         currentUI.push();
                                     });
                                 }).log().subscribe()
