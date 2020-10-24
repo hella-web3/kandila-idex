@@ -1,16 +1,29 @@
 package app.kandila.idex.view.tabs;
 
+import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
+import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
+import com.github.appreciated.apexcharts.config.builder.TitleSubtitleBuilder;
 import com.github.appreciated.apexcharts.config.builder.TooltipBuilder;
 import com.github.appreciated.apexcharts.config.builder.XAxisBuilder;
 import com.github.appreciated.apexcharts.config.builder.YAxisBuilder;
 import com.github.appreciated.apexcharts.config.chart.Type;
+import com.github.appreciated.apexcharts.config.plotoptions.builder.CandlestickBuilder;
+import com.github.appreciated.apexcharts.config.plotoptions.candlestick.builder.ColorsBuilder;
 import com.github.appreciated.apexcharts.config.xaxis.XAxisType;
+import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.InitializingBean;
+import reactor.core.publisher.Mono;
 
-public interface ExchangeTabFactory<T> extends InitializingBean {
+import java.util.List;
+
+public interface ExchangeTabFactory<T, U> extends InitializingBean {
     ExchangeTab<T> create();
 
     void showExchangeInfo();
@@ -30,4 +43,47 @@ public interface ExchangeTabFactory<T> extends InitializingBean {
                                 .build())
                         .build());
     }
+
+    default void buildCandleStickChart(Mono<List<U>> candleMono,
+                                       VaadinService vaadinService,
+                                       UI currentUI,
+                                       String market,
+                                       MainTabSection mainTabSection) {
+
+        mainTabSection.showLoading();
+
+        candleMono.doOnSuccess(candlesResponses -> {
+
+            final Series<Coordinate>[] seriesData = candlesResponses.stream()
+                    .map(this::convertCandlesDataToSeriesData)
+                    .toArray(size -> new Series[candlesResponses.size()]);
+
+            final ApexChartsBuilder candleStickChartBuilder = buildCandleStickChart(seriesData)
+                    .withTitle(TitleSubtitleBuilder.get().withText(market).build())
+                    .withPlotOptions(PlotOptionsBuilder.get()
+                            .withCandlestick(CandlestickBuilder.get()
+                                    .withColors(ColorsBuilder.get()
+                                            .withDownward("#B22222")
+                                            .withUpward("#32CD32")
+                                            .build())
+                                    .build())
+                            .build());
+
+            VaadinService.setCurrent(vaadinService);
+            UI.setCurrent(currentUI);
+
+            UI.getCurrent().access(() -> {
+
+                final VerticalLayout verticalLayout = CenterVertLayout.create();
+                verticalLayout.setWidthFull();
+                verticalLayout.add(new Hr(), candleStickChartBuilder.build());
+
+                mainTabSection.updateCurrentChart(verticalLayout);
+                mainTabSection.hideLoading();
+                UI.getCurrent().push();
+            });
+        }).log().subscribe();
+    }
+
+    Series<Coordinate> convertCandlesDataToSeriesData(U candlesResponse);
 }

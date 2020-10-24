@@ -1,32 +1,30 @@
 package app.kandila.idex.view.tabs.loopring;
 
+import app.kandila.idex.model.idex.rest.Ticker;
+import app.kandila.idex.model.loopring.LoopringCandle;
+import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
-import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.ExchangeInfoDetails;
 import app.kandila.idex.view.tabs.ExchangeTab;
 import app.kandila.idex.view.tabs.ExchangeTabFactory;
 import app.kandila.idex.view.tabs.MainTabSection;
 import app.kandila.idex.view.tabs.SideTabSection;
-import com.github.appreciated.apexcharts.ApexChartsBuilder;
-import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
-import com.github.appreciated.apexcharts.config.builder.TitleSubtitleBuilder;
-import com.github.appreciated.apexcharts.config.plotoptions.builder.CandlestickBuilder;
-import com.github.appreciated.apexcharts.config.plotoptions.candlestick.builder.ColorsBuilder;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
@@ -35,7 +33,7 @@ import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
 
 @SpringComponent
-public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket> {
+public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
 
@@ -116,44 +114,20 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 });
     }
 
+    @Override
+    public Series<Coordinate> convertCandlesDataToSeriesData(LoopringCandleData candlesResponse) {
+        return new Series<>(new Coordinate<>(getISOString(Long.parseLong(candlesResponse.getStartTime())),
+                new BigDecimal(candlesResponse.getOpeningPrice()), new BigDecimal(candlesResponse.getHighestPrice()),
+                new BigDecimal(candlesResponse.getLowestPrice()), new BigDecimal(candlesResponse.getClosingPrice())));
+    }
+
     private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
 
-        mainTabSection.showLoading();
-
-        loopringHttpService.candles(market)
-                .doOnSuccess(candlesResponses -> {
-
-                    final Series<Coordinate>[] seriesData = candlesResponses.getData().stream()
-                            .map(candlesResponse ->
-                                    new Series<Coordinate>(new Coordinate<>(getISOString(Long.parseLong(candlesResponse.getStartTime())),
-                                            new BigDecimal(candlesResponse.getOpeningPrice()), new BigDecimal(candlesResponse.getHighestPrice()),
-                                            new BigDecimal(candlesResponse.getLowestPrice()), new BigDecimal(candlesResponse.getClosingPrice()))))
-                            .toArray(size -> new Series[candlesResponses.getData().size()]);
-
-                    final ApexChartsBuilder candleStickChartBuilder = buildCandleStickChart(seriesData)
-                            .withTitle(TitleSubtitleBuilder.get().withText(market).build())
-                            .withPlotOptions(PlotOptionsBuilder.get()
-                                    .withCandlestick(CandlestickBuilder.get()
-                                            .withColors(ColorsBuilder.get()
-                                                    .withDownward("#B22222")
-                                                    .withUpward("#32CD32")
-                                                    .build())
-                                            .build())
-                                    .build());
-
-                    VaadinService.setCurrent(vaadinService);
-                    UI.setCurrent(currentUI);
-
-                    UI.getCurrent().access(() -> {
-
-                        final VerticalLayout verticalLayout = CenterVertLayout.create();
-                        verticalLayout.setWidthFull();
-                        verticalLayout.add(new Hr(), candleStickChartBuilder.build());
-
-                        mainTabSection.updateCurrentChart(verticalLayout);
-                        mainTabSection.hideLoading();
-                        UI.getCurrent().push();
-                    });
-                }).log().subscribe();
+        buildCandleStickChart(loopringHttpService.candles(market)
+                        .map(loopringCandle -> loopringCandle.getData()),
+                vaadinService,
+                currentUI,
+                market,
+                mainTabSection);
     }
 }
