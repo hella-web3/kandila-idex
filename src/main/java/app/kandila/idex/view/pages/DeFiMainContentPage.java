@@ -36,7 +36,6 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
 
     {
         mainSectionTabLayout.setWidthFull();
-        //mainSectionTabLayout.add(DexInfoTabs.create(this));
         mainSectionTabLayout.add(new Label("Compound"));
 
         mainSectionLayout.add();

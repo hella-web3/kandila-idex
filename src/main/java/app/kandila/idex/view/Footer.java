@@ -25,8 +25,9 @@ public class Footer extends VerticalLayout {
 
         footerSocial.setWidthFull();
         footerSocial.add(new Anchor("https://telegram.com", FontAwesome.Brands.TELEGRAM_PLANE.create()),
-                new Anchor("https://twitter.com", TWITTER.create()),
-                new Anchor("https://medium.com", FontAwesome.Brands.MEDIUM.create())
+                new Anchor("https://twitter.com/AppKandila", TWITTER.create()),
+                new Anchor("https://medium.com/kandila", FontAwesome.Brands.MEDIUM.create()),
+                new Anchor("https://github.com/kandila-app", FontAwesome.Brands.GITHUB.create())
         );
 
         footerInfo.setWidthFull();
@@ -35,7 +36,7 @@ public class Footer extends VerticalLayout {
         footerlinks.setWidthFull();
         footerlinks.add(new Anchor("https://telegram.com", "About Us"),
                 new Anchor("https://twitter.com", "Feedback"),
-                new Anchor("https://medium.com", "Blog"),
+                new Anchor("https://twitter.com/AppKandila", "Blog"),
                 new Anchor("https://medium.com", "Terms of Service"),
                 new Anchor("https://medium.com", "Privacy Policy"),
                 new Anchor("https://medium.com", "Team")
