@@ -9,7 +9,9 @@ public class NotificationMenu extends ContextMenu {
         setOpenOnClick(true);
         setTarget(target);
 
-        addItem(NotificationEntry.create("10/21/2020", "Launched IDEX Info page"));
+        addItem(NotificationEntry.create("10/19/2020", "Launched IDEX Dex Info page"));
+        addItem(NotificationEntry.create("10/24/2020", "Launched Loopring Dex Info page"));
+        addItem(NotificationEntry.create("10/24/2020", "Launched Compound DeFi Info page"));
     }
 
     public static NotificationMenu create(Component target) {

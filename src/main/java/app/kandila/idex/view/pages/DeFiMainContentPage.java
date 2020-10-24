@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.io.FileNotFoundException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIcon;
 import static java.util.Comparator.comparing;
@@ -38,7 +39,7 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
     @Autowired
     CompoundHttpServiceImpl compoundHttpService;
 
-    private Map<String, DefiTabContent> cryptoTabMap;
+    private Map<String, Ctoken> cryptoTabMap;
 
     private ExchangeTab currentTab;
 
@@ -75,7 +76,7 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
                     cryptoTabMap = ctokenResponse.getCtokenList()
                             .stream()
                             .collect(toMap(Ctoken::getSymbol,
-                                    this::createDefiTabContent));
+                                    Function.identity()));
 
                     cryptoTabs.add(ctokenResponse.getCtokenList()
                             .stream()
@@ -86,7 +87,7 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
 
                     cryptoTabs.addSelectedChangeListener(onChange -> {
                         final var tabContentKey = onChange.getSelectedTab().getId().get();
-                        setCurrentDefiTabContent(cryptoTabMap.get(tabContentKey));
+                        setCurrentDefiTabContent(createDefiTabContent(cryptoTabMap.get(tabContentKey)));
                     });
 
                     ui.access(() -> {
