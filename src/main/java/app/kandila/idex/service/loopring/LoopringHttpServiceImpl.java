@@ -1,5 +1,7 @@
 package app.kandila.idex.service.loopring;
 
+import app.kandila.idex.model.loopring.LoopringCandle;
+import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringExchange;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.model.loopring.LoopringResultInfo;
@@ -18,6 +20,34 @@ import static java.util.stream.Collectors.toList;
 public class LoopringHttpServiceImpl {
     @Autowired
     WebClient loopringWebClient;
+
+    private static LoopringTickerData serializeTickerRawData(List<String> ticker) {
+
+        return new LoopringTickerData()
+                .setTradingPairId(ticker.get(0))
+                .setUpdateTimestamp(ticker.get(1))
+                .setBasetokenVolume(ticker.get(2))
+                .setQuoteTokenVolume(ticker.get(3))
+                .setOpenPrice(ticker.get(4))
+                .setHighestPrice(ticker.get(5))
+                .setLowestPrice(ticker.get(6))
+                .setClosingPrice(ticker.get(7))
+                .setNumberOfTrades(ticker.get(8))
+                .setHighestBidPrice(ticker.get(9))
+                .setLowestAskPrice(ticker.get(10));
+    }
+
+    private static LoopringCandleData serializeCandleRawData(List<String> ticker) {
+        return new LoopringCandleData()
+                .setStartTime(ticker.get(0))
+                .setNumberOfTransactions(ticker.get(1))
+                .setOpeningPrice(ticker.get(2))
+                .setClosingPrice(ticker.get(3))
+                .setHighestPrice(ticker.get(4))
+                .setLowestPrice(ticker.get(5))
+                .setTotalTransactionVolumeBaseToken(ticker.get(6))
+                .setTotalTransactionVolumeQuoteToken(ticker.get(7));
+    }
 
     public Mono<LoopringMarket> markets() {
 
@@ -43,37 +73,34 @@ public class LoopringHttpServiceImpl {
                 .uri("/v2/ticker?market={market}", market)
                 .exchange()
                 .log()
-                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringTickerRaw.class))
-                .flatMap(loopringTickerRaw -> {
-
-                    final var loopringTicker = new LoopringTicker()
-                            .setResultInfo(loopringTickerRaw.resultInfo);
-
-                    loopringTicker.setData(loopringTickerRaw.data.stream()
-                            .map(ticker -> {
-                                final LoopringTickerData loopringTickerData = new LoopringTickerData();
-
-                                loopringTickerData.setTradingPairId(ticker.get(0));
-                                loopringTickerData.setUpdateTimestamp(ticker.get(1));
-                                loopringTickerData.setBasetokenVolume(ticker.get(2));
-                                loopringTickerData.setQuoteTokenVolume(ticker.get(3));
-                                loopringTickerData.setOpenPrice(ticker.get(4));
-                                loopringTickerData.setHighestPrice(ticker.get(5));
-                                loopringTickerData.setLowestPrice(ticker.get(6));
-                                loopringTickerData.setClosingPrice(ticker.get(7));
-                                loopringTickerData.setNumberOfTrades(ticker.get(8));
-                                loopringTickerData.setHighestBidPrice(ticker.get(9));
-                                loopringTickerData.setLowestAskPrice(ticker.get(10));
-
-                                return loopringTickerData;
-                            }).collect(toList()));
-
-
-                    return Mono.just(loopringTicker);
-                });
+                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))
+                .flatMap(loopringRawData ->
+                        Mono.just(new LoopringTicker()
+                                .setResultInfo(loopringRawData.resultInfo)
+                                .setData(loopringRawData.data.stream()
+                                        .map(LoopringHttpServiceImpl::serializeTickerRawData)
+                                        .collect(toList())))
+                );
     }
 
-    private static class LoopringTickerRaw {
+    public Mono<LoopringCandle> candles(String market) {
+
+        return loopringWebClient.get()
+                .uri("/v2/candlestick?market={market}&interval=1d&limit=10", market)
+                .exchange()
+                .log()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))
+                .flatMap(loopringRawData ->
+
+                        Mono.just(new LoopringCandle()
+                                .setResultInfo(loopringRawData.resultInfo)
+                                .setData(loopringRawData.data.stream()
+                                        .map(LoopringHttpServiceImpl::serializeCandleRawData)
+                                        .collect(toList())))
+                );
+    }
+
+    private static class LoopringRawData {
         private LoopringResultInfo resultInfo;
 
         private List<List<String>> data;
@@ -82,7 +109,7 @@ public class LoopringHttpServiceImpl {
             return resultInfo;
         }
 
-        public LoopringTickerRaw setResultInfo(LoopringResultInfo resultInfo) {
+        public LoopringRawData setResultInfo(LoopringResultInfo resultInfo) {
             this.resultInfo = resultInfo;
             return this;
         }
@@ -91,7 +118,7 @@ public class LoopringHttpServiceImpl {
             return data;
         }
 
-        public LoopringTickerRaw setData(List<List<String>> data) {
+        public LoopringRawData setData(List<List<String>> data) {
             this.data = data;
             return this;
         }
