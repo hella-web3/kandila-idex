@@ -1,14 +1,14 @@
-package app.kandila.idex.view.tabs.idex;
+package app.kandila.idex.view.tabs.dex.idex;
 
 import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.service.idex.IdexHttpServiceImpl;
 import app.kandila.idex.view.priceblock.PriceBlock;
-import app.kandila.idex.view.tabs.ExchangeInfoDetails;
-import app.kandila.idex.view.tabs.ExchangeTab;
-import app.kandila.idex.view.tabs.ExchangeTabFactory;
-import app.kandila.idex.view.tabs.MainTabSection;
-import app.kandila.idex.view.tabs.SideTabSection;
+import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
+import app.kandila.idex.view.tabs.dex.ExchangeTab;
+import app.kandila.idex.view.tabs.dex.ExchangeTabFactory;
+import app.kandila.idex.view.tabs.dex.MainTabSection;
+import app.kandila.idex.view.tabs.dex.SideTabSection;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
@@ -24,8 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
-import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
-import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
+import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
+import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {

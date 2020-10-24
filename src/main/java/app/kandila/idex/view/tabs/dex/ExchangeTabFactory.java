@@ -1,4 +1,4 @@
-package app.kandila.idex.view.tabs;
+package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;

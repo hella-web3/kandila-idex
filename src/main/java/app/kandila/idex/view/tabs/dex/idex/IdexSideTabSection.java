@@ -1,7 +1,7 @@
-package app.kandila.idex.view.tabs.idex;
+package app.kandila.idex.view.tabs.dex.idex;
 
 import app.kandila.idex.view.common.NewTabAnchor;
-import app.kandila.idex.view.tabs.SideTabSection;
+import app.kandila.idex.view.tabs.dex.SideTabSection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;

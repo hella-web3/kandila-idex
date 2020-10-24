@@ -1,4 +1,4 @@
-package app.kandila.idex.view.tabs;
+package app.kandila.idex.view.tabs.dex;
 
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;

@@ -1,6 +1,6 @@
-package app.kandila.idex.view.tabs.idex;
+package app.kandila.idex.view.tabs.dex.idex;
 
-import app.kandila.idex.view.tabs.MainTabSection;
+import app.kandila.idex.view.tabs.dex.MainTabSection;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinService;
 

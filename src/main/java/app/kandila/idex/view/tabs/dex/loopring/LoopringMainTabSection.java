@@ -1,8 +1,7 @@
-package app.kandila.idex.view.tabs.loopring;
+package app.kandila.idex.view.tabs.dex.loopring;
 
-import app.kandila.idex.view.tabs.MainTabSection;
+import app.kandila.idex.view.tabs.dex.MainTabSection;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.server.VaadinService;
 
 import java.util.function.BiConsumer;

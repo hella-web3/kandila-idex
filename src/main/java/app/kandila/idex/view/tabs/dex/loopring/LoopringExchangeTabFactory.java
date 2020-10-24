@@ -1,16 +1,14 @@
-package app.kandila.idex.view.tabs.loopring;
+package app.kandila.idex.view.tabs.dex.loopring;
 
-import app.kandila.idex.model.idex.rest.Ticker;
-import app.kandila.idex.model.loopring.LoopringCandle;
 import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
 import app.kandila.idex.view.priceblock.PriceBlock;
-import app.kandila.idex.view.tabs.ExchangeInfoDetails;
-import app.kandila.idex.view.tabs.ExchangeTab;
-import app.kandila.idex.view.tabs.ExchangeTabFactory;
-import app.kandila.idex.view.tabs.MainTabSection;
-import app.kandila.idex.view.tabs.SideTabSection;
+import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
+import app.kandila.idex.view.tabs.dex.ExchangeTab;
+import app.kandila.idex.view.tabs.dex.ExchangeTabFactory;
+import app.kandila.idex.view.tabs.dex.MainTabSection;
+import app.kandila.idex.view.tabs.dex.SideTabSection;
 import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
@@ -19,18 +17,15 @@ import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
-import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
-import static app.kandila.idex.view.tabs.ExchangeTab.getISOString;
-import static app.kandila.idex.view.tabs.MainTabSection.setSpinner;
+import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
+import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {

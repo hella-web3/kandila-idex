@@ -3,6 +3,7 @@ package app.kandila.idex.view;
 import app.kandila.idex.view.navbar.LeftMenu;
 import app.kandila.idex.view.navbar.RightMenu;
 import app.kandila.idex.view.pages.ContentPage;
+import app.kandila.idex.view.pages.DeFiMainContentPage;
 import app.kandila.idex.view.pages.DexInfoMainContentPage;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.dependency.CssImport;
@@ -25,13 +26,16 @@ public class MainView extends AppLayout implements InitializingBean {
     @Autowired
     DexInfoMainContentPage dexInfoMainContentPage;
 
+    @Autowired
+    DeFiMainContentPage deFiMainContentPage;
+
     public MainView() {
 
         setPrimarySection(Section.NAVBAR);
         addToNavbar(LeftMenu.create(), RightMenu.create());
         setDrawerOpened(false);
 
-        addToDrawer(DrawerContent.create());
+        addToDrawer(DrawerContent.create(this));
     }
 
     @Override
@@ -39,7 +43,11 @@ public class MainView extends AppLayout implements InitializingBean {
         setContent(dexInfoMainContentPage);
     }
 
-    public void changePage(ContentPage contentPage) {
-        setContent(contentPage);
+    public void changeToDexInfoMainContentPage() {
+        setContent(dexInfoMainContentPage);
+    }
+
+    public void changeToDeFiInfoMainContentPage() {
+        setContent(deFiMainContentPage);
     }
 }

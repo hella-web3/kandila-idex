@@ -1,11 +1,10 @@
-package app.kandila.idex.view.tabs;
+package app.kandila.idex.view.tabs.dex;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;

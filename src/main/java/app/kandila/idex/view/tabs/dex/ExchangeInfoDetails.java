@@ -1,4 +1,4 @@
-package app.kandila.idex.view.tabs;
+package app.kandila.idex.view.tabs.dex;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.html.Label;

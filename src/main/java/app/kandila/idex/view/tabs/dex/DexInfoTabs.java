@@ -1,6 +1,5 @@
-package app.kandila.idex.view.tabs;
+package app.kandila.idex.view.tabs.dex;
 
-import app.kandila.idex.view.MainView;
 import app.kandila.idex.view.pages.DexInfoMainContentPage;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.tabs.Tab;
