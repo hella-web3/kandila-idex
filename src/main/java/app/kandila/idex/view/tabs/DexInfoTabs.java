@@ -1,6 +1,7 @@
 package app.kandila.idex.view.tabs;
 
 import app.kandila.idex.view.MainView;
+import app.kandila.idex.view.pages.DexInfoMainContentPage;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
@@ -14,9 +15,9 @@ public class DexInfoTabs extends Tabs {
 
     final Tab tab2;
 
-    final MainView mainView;
+    final DexInfoMainContentPage mainView;
 
-    private DexInfoTabs(MainView mainView) {
+    private DexInfoTabs(DexInfoMainContentPage mainView) {
         super();
         this.mainView = mainView;
 
@@ -44,7 +45,7 @@ public class DexInfoTabs extends Tabs {
         });
     }
 
-    public static DexInfoTabs create(MainView mainView) {
+    public static DexInfoTabs create(DexInfoMainContentPage mainView) {
         return new DexInfoTabs(mainView);
     }
 }

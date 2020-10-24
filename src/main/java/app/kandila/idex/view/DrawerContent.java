@@ -12,7 +12,7 @@ import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 
 public class DrawerContent extends VerticalLayout {
-    public DrawerContent() {
+    private DrawerContent() {
 
         final Tabs mainTabs = new Tabs(new Tab("Basic DEX Info"), new Tab("DeFi Info"));
         mainTabs.setOrientation(Tabs.Orientation.VERTICAL);
@@ -32,5 +32,9 @@ public class DrawerContent extends VerticalLayout {
         promoArea.add(earnPage);
 
         add(logoLayout, mainTabs, new Hr(), promoArea);
+    }
+
+    public static DrawerContent create() {
+        return new DrawerContent();
     }
 }
