@@ -47,7 +47,6 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
         mainSectionTabLayout.setWidthFull();
         mainSectionTabLayout.add(new Label("Compound"));
 
-        mainSectionLayout.add();
         mainSectionLayout.setWidthFull();
         mainSectionLayout.setHeightFull();
 
@@ -100,6 +99,8 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
     public void setCurrentDefiTabContent(DefiTabContent defiTabContent) {
         mainSectionContent.removeAll();
         mainSectionContent.add(defiTabContent);
+        mainSectionContent.setWidthFull();
+        mainSectionLayout.setWidthFull();
     }
 
     private Tab addCryptoTab(Ctoken ctoken, UI ui) {
