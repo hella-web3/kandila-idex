@@ -14,10 +14,9 @@ public class DefiTabContent extends HorizontalLayout {
         final var accordionContent1 = new HorizontalLayout();
 
         accordionContent1.add(
-                CompoundTabContent.create()
+                CompoundTabContent.create(ctoken.getTokenAddress(), ctoken.getUnderlyingSymbol())
                         .symbol(ctoken.getSymbol())
-                        .tokenAddress(ctoken.getTokenAddress())
-                        .underlyingToken(ctoken.getUnderlyingName(), ctoken.getUnderlyingSymbol())
+                        .underlyingToken(ctoken.getUnderlyingName())
                         .numberOfSuppliers(ctoken.getNumberOfSuppliers() + "")
                         .numberOfBorrowers(ctoken.getNumberOfBorrowers() + "")
         );

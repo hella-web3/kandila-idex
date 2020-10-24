@@ -65,3 +65,8 @@ vaadin-tab[selected] {
 .delta-down {
     color: #ff0000;
 }
+
+.context-menu:hover {
+    cursor: pointer;
+    filter: drop-shadow(1px 1px 1px #888888)
+}

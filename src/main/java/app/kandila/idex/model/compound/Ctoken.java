@@ -76,6 +76,18 @@ public class Ctoken {
     @JsonProperty("underlying_symbol")
     private String underlyingSymbol;
 
+    @JsonProperty("borrow_cap")
+    private CtokenValueWrapper borrowCap;
+
+    @JsonProperty("comp_borrow_apy")
+    private CtokenValueWrapper compBorrowApy;
+
+    @JsonProperty("comp_supply_apy")
+    private CtokenValueWrapper compSupplyApy;
+
+    @JsonProperty("total_supply")
+    private CtokenValueWrapper totalSupply;
+
     public String getName() {
         return name;
     }
@@ -136,6 +148,42 @@ public class Ctoken {
 
     public Ctoken setUnderlyingSymbol(String underlyingSymbol) {
         this.underlyingSymbol = underlyingSymbol;
+        return this;
+    }
+
+    public CtokenValueWrapper getBorrowCap() {
+        return borrowCap;
+    }
+
+    public Ctoken setBorrowCap(CtokenValueWrapper borrowCap) {
+        this.borrowCap = borrowCap;
+        return this;
+    }
+
+    public CtokenValueWrapper getCompBorrowApy() {
+        return compBorrowApy;
+    }
+
+    public Ctoken setCompBorrowApy(CtokenValueWrapper compBorrowApy) {
+        this.compBorrowApy = compBorrowApy;
+        return this;
+    }
+
+    public CtokenValueWrapper getCompSupplyApy() {
+        return compSupplyApy;
+    }
+
+    public Ctoken setCompSupplyApy(CtokenValueWrapper compSupplyApy) {
+        this.compSupplyApy = compSupplyApy;
+        return this;
+    }
+
+    public CtokenValueWrapper getTotalSupply() {
+        return totalSupply;
+    }
+
+    public Ctoken setTotalSupply(CtokenValueWrapper totalSupply) {
+        this.totalSupply = totalSupply;
         return this;
     }
 }

@@ -15,17 +15,23 @@ public class CompoundTabContent extends VerticalLayout {
 
     private HorizontalLayout tokenAddress;
 
+    private String tokenAddressString;
+
+    private String underlyingSymbolString;
+
     private HorizontalLayout underlyingToken;
 
     private HorizontalLayout numberOfSuppliers;
 
     private HorizontalLayout numberOfBorrowers;
 
-    private CompoundTabContent() {
+    private CompoundTabContent(String tokenAddress, String underlyingSymbol) {
+        this.tokenAddressString = tokenAddress;
+        this.underlyingSymbolString = underlyingSymbol;
     }
 
-    public static CompoundTabContent create() {
-        return new CompoundTabContent();
+    public static CompoundTabContent create(String tokenAddress, String underlyingSymbol) {
+        return new CompoundTabContent(tokenAddress, underlyingSymbol);
     }
 
     public HorizontalLayout getSymbol() {
@@ -33,8 +39,26 @@ public class CompoundTabContent extends VerticalLayout {
     }
 
     public CompoundTabContent symbol(String symbol) {
-        this.symbol = new HorizontalLayout(FontAwesome.Solid.SEARCH_DOLLAR.create(), new Label("Symbol"), new Label(symbol));
+
+        final var contextMenu =
+                CompoundTabContentContextMenu.create()
+                        .addExternalLinkImgItem(format("https://etherscan.io/address/%s", this.tokenAddressString),
+                                "logo-etherscan-32.png", "Etherscan link", "Etherscan info")
+                        .addExternalLinkImgItem(format("https://compound.finance/markets/%s", this.underlyingSymbolString),
+                                "compound-icon.png", "Compound link", "Compound details");
+
+        this.symbol = new HorizontalLayout(
+                FontAwesome.Solid.SEARCH_DOLLAR.create(),
+                new Label("Symbol"),
+                new Label(symbol),
+                contextMenu.icon());
         add(this.symbol);
+
+        this.tokenAddress = new HorizontalLayout(FontAwesome.Brands.ETHEREUM.create(),
+                new Label("Token Address"),
+                new Label(this.tokenAddressString));
+        add(this.tokenAddress);
+
         return this;
     }
 
@@ -42,24 +66,20 @@ public class CompoundTabContent extends VerticalLayout {
         return tokenAddress;
     }
 
-    public CompoundTabContent tokenAddress(String tokenAddress) {
-        this.tokenAddress = new HorizontalLayout(FontAwesome.Brands.ETHEREUM.create(), new Label("Token Address"), new Label(tokenAddress));
-        add(this.tokenAddress);
-        return this;
-    }
-
     public HorizontalLayout getUnderlyingToken() {
         return underlyingToken;
     }
 
-    public CompoundTabContent underlyingToken(String underlyingName, String underlyingSymbol) {
+    public CompoundTabContent underlyingToken(String underlyingName) {
+        this.underlyingToken = new HorizontalLayout(
+                FontAwesome.Solid.COINS.create(),
+                new Label("Underlying Token"),
+                new Label(format("%s (%s)", underlyingName, this.underlyingSymbolString)));
+
         try {
-            this.underlyingToken = new HorizontalLayout(getCryptoIcon(underlyingSymbol),
-                    new Label("Underlying Token"),
-                    new Label(format("%s (%s)", underlyingName, underlyingSymbol)));
-        } catch (FileNotFoundException e) {
-            return this;
-        }
+            this.underlyingToken.add(getCryptoIcon(this.underlyingSymbolString));
+        } catch (FileNotFoundException e) { /*Do nothing*/ }
+
         add(this.underlyingToken);
         return this;
     }
@@ -81,7 +101,7 @@ public class CompoundTabContent extends VerticalLayout {
     }
 
     public CompoundTabContent numberOfBorrowers(String numberOfBorrowers) {
-        this.numberOfBorrowers = new HorizontalLayout(FontAwesome.Solid.CHART_LINE.create(),
+        this.numberOfBorrowers = new HorizontalLayout(FontAwesome.Solid.CHART_BAR.create(),
                 new Label("# of Borrowers"),
                 new Label(numberOfBorrowers));
         add(this.numberOfBorrowers);
