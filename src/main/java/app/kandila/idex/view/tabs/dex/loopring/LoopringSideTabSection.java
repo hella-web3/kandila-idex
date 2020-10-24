@@ -25,7 +25,7 @@ public class LoopringSideTabSection extends SideTabSection {
                         new Label("Discord"))),
                 new HorizontalLayout(FontAwesome.Brands.REDDIT.create(), NewTabAnchor.create("https://reddit.com/r/loopringorg",
                         new Label("Reddit"))),
-                new HorizontalLayout(FontAwesome.Brands.REDDIT.create(), NewTabAnchor.create("https://medium.com/loopring-protocol",
+                new HorizontalLayout(FontAwesome.Brands.MEDIUM.create(), NewTabAnchor.create("https://medium.com/loopring-protocol",
                         new Label("Medium")))
         }, "Loopring Exchange Info");
     }

@@ -10,9 +10,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
-import com.vaadin.flow.spring.annotation.SpringComponent;
 
-@SpringComponent
 public class DrawerContent extends VerticalLayout {
     private final MainView mainView;
 
