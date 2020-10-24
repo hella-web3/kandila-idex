@@ -12,7 +12,7 @@ public class WebClientConfig {
 
     private static final String LOOPRING_HTTPS_V2_BASE_URL = "https://api.loopring.io/api";
 
-    private final URI idexWssBaseUri = URI.create(IDEX_HTTPS_V2_BASE_URL);
+    private static final String COMPOUND_HTTPS_V2_BASE_URL = "https://api.compound.finance/api";
 
     @Bean
     public WebClient idexWebClient() {
@@ -24,5 +24,11 @@ public class WebClientConfig {
     public WebClient loopringWebClient() {
 
         return WebClient.create(LOOPRING_HTTPS_V2_BASE_URL);
+    }
+
+    @Bean
+    public WebClient compoundWebClient() {
+
+        return WebClient.create(COMPOUND_HTTPS_V2_BASE_URL);
     }
 }
