@@ -4,8 +4,10 @@ import app.kandila.idex.model.compound.Ctoken;
 import app.kandila.idex.service.compound.CompoundHttpServiceImpl;
 import app.kandila.idex.view.Footer;
 import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.tabs.defi.DefiTabContent;
 import app.kandila.idex.view.tabs.dex.ExchangeTab;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -16,14 +18,18 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.FileNotFoundException;
+import java.util.Map;
 import java.util.Objects;
 
 import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIcon;
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.toMap;
 
 @SpringComponent
 public class DeFiMainContentPage extends ContentPage implements InitializingBean {
     final HorizontalLayout mainSectionLayout = new HorizontalLayout();
+
+    final Div mainSectionContent = new Div();
 
     final CenterHorLayout mainSectionTabLayout = CenterHorLayout.create();
 
@@ -31,6 +37,8 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
 
     @Autowired
     CompoundHttpServiceImpl compoundHttpService;
+
+    private Map<String, DefiTabContent> cryptoTabMap;
 
     private ExchangeTab currentTab;
 
@@ -61,32 +69,60 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
         final UI ui = UI.getCurrent();
 
         compoundHttpService.ctokens()
-                .doOnSuccess(ctokenList -> {
+                .doOnSuccess(ctokenResponse -> {
                     UI.setCurrent(ui);
 
-                    ctokenList.getCtokenList().stream()
+                    cryptoTabMap = ctokenResponse.getCtokenList()
+                            .stream()
+                            .collect(toMap(Ctoken::getSymbol,
+                                    this::createDefiTabContent));
+
+                    cryptoTabs.add(ctokenResponse.getCtokenList()
+                            .stream()
                             .sorted(comparing(Ctoken::getUnderlyingName))
-                            .forEach(ctoken -> {
-                                final Tab tab = new Tab();
-                                Image image;
-                                try {
-                                    image = getCryptoIcon(ctoken.getSymbol(), ui);
-                                } catch (FileNotFoundException e) {
-                                    image = new Image();
-                                }
+                            .map(ctoken -> addCryptoTab(ctoken, ui))
+                            .toArray(size -> new Tab[ctokenResponse.getCtokenList().size()])
+                    );
 
-                                if (Objects.nonNull(image)) {
-                                    tab.add(image);
-                                }
-
-                                tab.add(new Label(ctoken.getName()));
-                                cryptoTabs.add(tab);
-                            });
+                    cryptoTabs.addSelectedChangeListener(onChange -> {
+                        final var tabContentKey = onChange.getSelectedTab().getId().get();
+                        setCurrentDefiTabContent(cryptoTabMap.get(tabContentKey));
+                    });
 
                     ui.access(() -> {
-                        mainSectionLayout.add(cryptoTabs);
+                        mainSectionLayout.add(cryptoTabs, mainSectionContent);
                         ui.push();
                     });
                 }).log().subscribe();
+    }
+
+    public void setCurrentDefiTabContent(DefiTabContent defiTabContent) {
+        mainSectionContent.removeAll();
+        mainSectionContent.add(defiTabContent);
+    }
+
+    private Tab addCryptoTab(Ctoken ctoken, UI ui) {
+        final Tab tab = new Tab();
+        Image image;
+        try {
+            image = getCryptoIcon(ctoken.getSymbol(), ui);
+        } catch (FileNotFoundException e) {
+            image = new Image();
+        }
+
+        if (Objects.nonNull(image)) {
+            tab.add(image);
+        }
+
+        tab.add(new Label(ctoken.getName()));
+        tab.setId(ctoken.getSymbol());
+
+        return tab;
+    }
+
+    private DefiTabContent createDefiTabContent(Ctoken ctoken) {
+        final DefiTabContent defiTabContent = DefiTabContent.create(ctoken);
+
+        return defiTabContent;
     }
 }

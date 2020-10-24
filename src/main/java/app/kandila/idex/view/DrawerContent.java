@@ -49,7 +49,7 @@ public class DrawerContent extends VerticalLayout {
 
         final HorizontalLayout promoArea = CenterHorLayout.create();
         final var earnPage =
-                NewTabAnchor.create("https://medium.com/@anataliocs/start-your-cryptocurrency-journey-and-build-an-interest-bearing-portfolio-for-zero-cost-6a3833ab3211",
+                NewTabAnchor.create("https://medium.com/kandila/start-your-cryptocurrency-journey-and-build-an-interest-bearing-portfolio-for-zero-cost-6a3833ab3211",
                         new Label("Earn Free Cryptocurrency"));
         promoArea.add(earnPage);
 

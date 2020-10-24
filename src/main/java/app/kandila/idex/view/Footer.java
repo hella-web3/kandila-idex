@@ -34,7 +34,7 @@ public class Footer extends VerticalLayout {
         footerInfo.add(new Text("2020 Copyright Kandila | Current Version: Alpha | All rights reserved."));
 
         footerlinks.setWidthFull();
-        footerlinks.add(new Anchor("https://telegram.com", "About Us"),
+        footerlinks.add(new Anchor("https://kandila.app", "About Us"),
                 new Anchor("https://twitter.com", "Feedback"),
                 new Anchor("https://twitter.com/AppKandila", "Blog"),
                 new Anchor("https://medium.com", "Terms of Service"),
