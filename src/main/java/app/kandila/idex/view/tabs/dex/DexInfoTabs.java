@@ -14,11 +14,11 @@ public class DexInfoTabs extends Tabs {
 
     final Tab tab2;
 
-    final DexInfoMainContentPage mainView;
+    final DexInfoMainContentPage dexInfoMainContentPage;
 
-    private DexInfoTabs(DexInfoMainContentPage mainView) {
+    private DexInfoTabs(DexInfoMainContentPage dexInfoMainContentPage) {
         super();
-        this.mainView = mainView;
+        this.dexInfoMainContentPage = dexInfoMainContentPage;
 
         idexLogo = new Image("frontend/img/IDEX-Logo-small.png", "IDEX Logo");
         idexLogo.setWidth("100px");
@@ -38,8 +38,8 @@ public class DexInfoTabs extends Tabs {
             final var tabName = onChange.getSelectedTab().getId().get();
 
             switch(tabName) {
-                case "idexInfoTab": mainView.setDexTab(mainView.getIdexTab()); break;
-                case "loopringInfoTab" : mainView.setDexTab(mainView.getLoopRingTab()); break;
+                case "idexInfoTab": dexInfoMainContentPage.setDexTab(dexInfoMainContentPage.getIdexTab()); break;
+                case "loopringInfoTab" : dexInfoMainContentPage.setDexTab(dexInfoMainContentPage.getLoopRingTab()); break;
             }
         });
     }

@@ -5,6 +5,7 @@ import app.kandila.idex.view.navbar.RightMenu;
 import app.kandila.idex.view.pages.ContentPage;
 import app.kandila.idex.view.pages.DeFiMainContentPage;
 import app.kandila.idex.view.pages.DexInfoMainContentPage;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.page.Push;
@@ -49,5 +50,8 @@ public class MainView extends AppLayout implements InitializingBean {
 
     public void changeToDeFiInfoMainContentPage() {
         setContent(deFiMainContentPage);
+
+        UI ui = UI.getCurrent();
+        deFiMainContentPage.setupSideTabs();
     }
 }

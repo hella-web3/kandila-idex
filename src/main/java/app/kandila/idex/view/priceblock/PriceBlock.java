@@ -10,20 +10,17 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.server.StreamResource;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.Speed;
-import org.springframework.core.io.ClassPathResource;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Optional;
 
+import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIconForTradingPair;
 import static java.lang.Double.parseDouble;
-import static java.lang.String.format;
 
 public class PriceBlock extends Div {
     HorizontalLayout headerBlock = CenterHorLayout.create();
@@ -52,30 +49,11 @@ public class PriceBlock extends Div {
 
     public static Image getIconImage(String label) {
 
-        StreamResource resource;
-        String tokenName;
-        ClassPathResource imgFile;
         try {
-            tokenName = label.split("-")[0];
-            imgFile = new ClassPathResource(format("tokens-32/%s.png", tokenName).toLowerCase());
-            final var bytes = new ByteArrayInputStream(imgFile.getInputStream().readAllBytes());
-            resource = new StreamResource("dummyImageName.jpg", () -> bytes);
+            return getCryptoIconForTradingPair(label);
         } catch (IOException e) {
-
-            try {
-                tokenName = label.split("-")[1];
-                imgFile = new ClassPathResource(format("tokens-32/%s.png", tokenName).toLowerCase());
-                ByteArrayInputStream bytes;
-                bytes = new ByteArrayInputStream(imgFile.getInputStream().readAllBytes());
-                resource = new StreamResource("dummyImageName.jpg", () -> bytes);
-            } catch (IOException ioException) {
-                return new Image();
-            }
+            return new Image();
         }
-
-        final var image = new Image(resource, "");
-
-        return image;
     }
 
     public static class PriceBlockBuilder {
