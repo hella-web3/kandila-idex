@@ -116,8 +116,12 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
             tab.add(image);
         }
 
-        tab.add(new Label(ctoken.getName()));
+        final var label = new Label(ctoken.getName());
+        label.setClassName("side-tab");
+
+        tab.add(label);
         tab.setId(ctoken.getSymbol());
+        tab.setClassName("side-tab");
 
         return tab;
     }

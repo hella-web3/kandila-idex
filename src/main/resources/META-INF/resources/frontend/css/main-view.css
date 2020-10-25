@@ -28,15 +28,55 @@ vaadin-tab {
     height: var(--lumo-size-l);
     font-weight: 600;
     color: var(--lumo-body-text-color);
+    background-color: var(--lumo-primary-color-5pct);
 }
 
 vaadin-tab:hover {
     background-color: var(--lumo-contrast-5pct);
+    cursor: pointer;
 }
 
 vaadin-tab[selected] {
-    background-color: var(--lumo-primary-color-10pct);
+    background-color: var(--lumo-primary-color-20pct);
     color: var(--lumo-primary-text-color);
+}
+
+vaadin-button:hover, vaadin-drawer-toggle:hover {
+    cursor: pointer;
+    filter: drop-shadow(1px 1px 1px #888888)
+}
+
+vaadin-tab.side-tab label {
+    display: none;
+}
+
+@media (min-width: 479px) {
+    vaadin-tab.side-tab label {
+            display: flex;
+        }
+}
+
+#nav-bar-kandila-logo {
+    width: 120px;
+    display: none;
+}
+
+@media (min-width: 479px) {
+    #nav-bar-kandila-logo {
+        display: flex;
+    }
+}
+
+vaadin-vertical-layout.sidebar-section {
+    max-width: 300px;
+    background-color: #f9f9f9;
+    display: none;
+}
+
+@media (min-width: 479px) {
+    vaadin-vertical-layout.sidebar-section {
+        display: flex;
+    }
 }
 
 .pull-right {
@@ -66,12 +106,7 @@ vaadin-tab[selected] {
     color: #ff0000;
 }
 
-.context-menu:hover {
-    cursor: pointer;
-    filter: drop-shadow(1px 1px 1px #888888)
-}
-
-.external-link:hover {
+.context-menu:hover, .external-link:hover {
     cursor: pointer;
     filter: drop-shadow(1px 1px 1px #888888)
 }

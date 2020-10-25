@@ -88,7 +88,7 @@ public class CompoundTabContentGrid extends Grid<CompoundTabGridType> {
     public CompoundTabContentGrid build() {
         setItems(rows);
 
-        addComponentColumn(CompoundTabGridType::getIcon).setWidth("3px");
+        addComponentColumn(CompoundTabGridType::getIcon).setWidth("5px");
         addColumn(CompoundTabGridType::getLabel).setFlexGrow(1).setHeader("Label").setSortable(true);
         addComponentColumn(CompoundTabGridType::getValue).setFlexGrow(2).setHeader("Value");
         addComponentColumn(CompoundTabGridType::getExtraInfo).setFlexGrow(1).setHeader("Links");

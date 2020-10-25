@@ -19,9 +19,9 @@ public class LeftMenu extends HorizontalLayout {
         final DrawerToggle drawerToggle = new DrawerToggle();
         drawerToggle.setIcon(menuIcon);
         drawerToggle.setClassName("basic-padding");
-        logo.setWidth("120px");
         logo.setHeightFull();
         logo.setClassName("external-link");
+        logo.setId("nav-bar-kandila-logo");
 
 
         add(drawerToggle, NewTabAnchor.create("https://kandila.app/", logo));

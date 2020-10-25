@@ -37,6 +37,7 @@ public class ExchangeTab<T> extends SplitLayout {
 
         this.mainTabSection = mainTabSection;
         this.sideTabSection = sideTabSection;
+        sideTabSection.setClassName("sidebar-section");
 
         setOrientation(Orientation.HORIZONTAL);
         setWidthFull();
