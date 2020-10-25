@@ -3,6 +3,7 @@ package app.kandila.idex.view.tabs.dex;
 import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
+import com.github.appreciated.apexcharts.config.builder.LegendBuilder;
 import com.github.appreciated.apexcharts.config.builder.PlotOptionsBuilder;
 import com.github.appreciated.apexcharts.config.builder.TitleSubtitleBuilder;
 import com.github.appreciated.apexcharts.config.builder.TooltipBuilder;
@@ -60,6 +61,7 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
 
             final ApexChartsBuilder candleStickChartBuilder = buildCandleStickChart(seriesData)
                     .withTitle(TitleSubtitleBuilder.get().withText(market).build())
+                    .withLegend(LegendBuilder.get().withShow(false).build())
                     .withPlotOptions(PlotOptionsBuilder.get()
                             .withCandlestick(CandlestickBuilder.get()
                                     .withColors(ColorsBuilder.get()
