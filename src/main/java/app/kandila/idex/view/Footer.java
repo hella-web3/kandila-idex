@@ -2,6 +2,7 @@ package app.kandila.idex.view;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.common.NewTabAnchor;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.html.Anchor;
@@ -24,22 +25,22 @@ public class Footer extends VerticalLayout {
     private Footer() {
 
         footerSocial.setWidthFull();
-        footerSocial.add(new Anchor("https://telegram.com", FontAwesome.Brands.TELEGRAM_PLANE.create()),
-                new Anchor("https://twitter.com/AppKandila", TWITTER.create()),
-                new Anchor("https://medium.com/kandila", FontAwesome.Brands.MEDIUM.create()),
-                new Anchor("https://github.com/kandila-app", FontAwesome.Brands.GITHUB.create())
+        footerSocial.add(NewTabAnchor.create("https://telegram.com", FontAwesome.Brands.TELEGRAM_PLANE.create()),
+                NewTabAnchor.create("https://twitter.com/AppKandila", FontAwesome.Brands.TWITTER.create()),
+                NewTabAnchor.create("https://medium.com/kandila", FontAwesome.Brands.MEDIUM.create()),
+                NewTabAnchor.create("https://github.com/kandila-app", FontAwesome.Brands.GITHUB.create())
         );
 
         footerInfo.setWidthFull();
         footerInfo.add(new Text("2020 Copyright Kandila | Current Version: Alpha | All rights reserved."));
 
         footerlinks.setWidthFull();
-        footerlinks.add(new Anchor("https://kandila.app", "About Us"),
+        footerlinks.add(new Anchor("https://info.kandila.app", "About Us"),
                 new Anchor("https://twitter.com", "Feedback"),
                 new Anchor("https://twitter.com/AppKandila", "Blog"),
-                new Anchor("https://medium.com", "Terms of Service"),
-                new Anchor("https://medium.com", "Privacy Policy"),
-                new Anchor("https://medium.com", "Team")
+                new Anchor("https://info.kandila.app", "Terms of Service"),
+                new Anchor("https://info.kandila.app", "Privacy Policy"),
+                new Anchor("https://info.kandila.app", "Team")
         );
 
 

@@ -1,6 +1,7 @@
 package app.kandila.idex.view;
 
 import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.NewTabAnchor;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
@@ -43,15 +44,19 @@ public class DrawerContent extends VerticalLayout {
         });
 
         final HorizontalLayout logoLayout = CenterHorLayout.create();
-        Image drawerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila Logo");
+        final var drawerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila Logo");
         drawerLogo.setHeight("140px");
         logoLayout.add(drawerLogo);
 
-        final HorizontalLayout promoArea = CenterHorLayout.create();
+        final var promoArea = CenterVertLayout.create();
         final var earnPage =
                 NewTabAnchor.create("https://medium.com/kandila/start-your-cryptocurrency-journey-and-build-an-interest-bearing-portfolio-for-zero-cost-6a3833ab3211",
                         new Label("Earn Free Cryptocurrency"));
-        promoArea.add(earnPage);
+        final var linkedinLearning =
+                NewTabAnchor.create("https://linkedin-learning.pxf.io/432Nn",
+                        new Label("Learn about the Blockchain(30-day trial)"));
+
+        promoArea.add(earnPage,linkedinLearning);
 
         add(logoLayout, mainTabs, new Hr(), promoArea);
     }

@@ -70,3 +70,8 @@ vaadin-tab[selected] {
     cursor: pointer;
     filter: drop-shadow(1px 1px 1px #888888)
 }
+
+.external-link:hover {
+    cursor: pointer;
+    filter: drop-shadow(1px 1px 1px #888888)
+}

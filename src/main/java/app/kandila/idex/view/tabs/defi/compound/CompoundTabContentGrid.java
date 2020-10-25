@@ -88,10 +88,10 @@ public class CompoundTabContentGrid extends Grid<CompoundTabGridType> {
     public CompoundTabContentGrid build() {
         setItems(rows);
 
-        addComponentColumn(CompoundTabGridType::getIcon).setAutoWidth(true).setFlexGrow(1);
-        addColumn(CompoundTabGridType::getLabel).setAutoWidth(true).setFlexGrow(1);
-        addComponentColumn(CompoundTabGridType::getValue).setAutoWidth(true).setFlexGrow(1);
-        addComponentColumn(CompoundTabGridType::getExtraInfo).setAutoWidth(true).setFlexGrow(1);
+        addComponentColumn(CompoundTabGridType::getIcon).setWidth("3px");
+        addColumn(CompoundTabGridType::getLabel).setFlexGrow(1).setHeader("Label").setSortable(true);
+        addComponentColumn(CompoundTabGridType::getValue).setFlexGrow(2).setHeader("Value");
+        addComponentColumn(CompoundTabGridType::getExtraInfo).setFlexGrow(1).setHeader("Links");
 
         addThemeVariants(GridVariant.LUMO_NO_BORDER,
                 GridVariant.LUMO_NO_ROW_BORDERS, GridVariant.LUMO_ROW_STRIPES);

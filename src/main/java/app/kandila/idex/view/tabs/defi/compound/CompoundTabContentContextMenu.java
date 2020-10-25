@@ -9,7 +9,7 @@ import com.vaadin.flow.component.icon.IronIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
 public class CompoundTabContentContextMenu extends ContextMenu {
-    private final IronIcon icon = FontAwesome.Solid.COG.create();
+    private final IronIcon icon = FontAwesome.Solid.CHEVRON_CIRCLE_DOWN.create();
 
     private CompoundTabContentContextMenu() {
         super();
