@@ -26,6 +26,7 @@ import java.util.function.BiConsumer;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
+import static java.util.stream.Collectors.toList;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {
@@ -63,9 +64,10 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
     public void afterPropertiesSet() {
 
         populateMarketsComboBoxFunction = (mainTabSectionVal, marketList) ->
-                mainTabSection.populateMarketsComboBox(marketList
+                mainTabSection.populateMarketDataComboBoxes(marketList
                         .stream()
-                        .map(market -> market.getMarket()));
+                        .map(market -> market.getMarket())
+                        .collect(toList()));
 
         showExchangeInfo();
     }
@@ -93,7 +95,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 }).log().subscribe();
     }
 
-    private void addPriceBlock(VaadinService vaadinService, UI currentUI) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI, String basepair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();

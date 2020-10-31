@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.ExchangeTabFactory.getDelta;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
+import static java.util.stream.Collectors.toList;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
@@ -57,9 +58,10 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
     public void afterPropertiesSet() {
 
         populateMarketsComboBoxFunction = (mainTabSectionVal, loopringMarket) ->
-                mainTabSectionVal.populateMarketsComboBox(loopringMarket.getData()
+                mainTabSectionVal.populateMarketDataComboBoxes(loopringMarket.getData()
                         .stream()
-                        .map(market -> market.getMarket()));
+                        .map(market -> market.getMarket())
+                        .collect(toList()));
 
         showExchangeInfo();
     }
@@ -78,7 +80,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 }).log().subscribe();
     }
 
-    private void addTicker(VaadinService vaadinService, UI currentUI) {
+    private void addTicker(VaadinService vaadinService, UI currentUI, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
@@ -89,6 +91,8 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
                     final var marketParam = marketObject.getData()
                             .stream()
+                            .filter(market -> market.getMarket().contains("-")
+                                    && market.getMarket().split("-")[0].equalsIgnoreCase(basePair))
                             .map(market -> market.getMarket())
                             .collect(Collectors.joining(","));
 

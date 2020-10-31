@@ -4,7 +4,6 @@ import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
@@ -21,13 +20,12 @@ import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
-import java.util.function.BiConsumer;
-import java.util.stream.Stream;
+import java.util.List;
 
 public class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
-    protected final HorizontalLayout buttonLayout = CenterHorLayout.create().withPadding();
+    protected final HorizontalLayout comboBoxLayout = CenterHorLayout.create().withPadding();
 
     protected final Label loadingText = new Label("");
 
@@ -43,10 +41,10 @@ public class MainTabSection extends VerticalLayout {
 
     protected Scroller priceBlocksScroller;
 
-    protected BiConsumer<VaadinService, UI> addPriceBlockFunction;
+    protected ComboBoxValueChangeFunction addPriceBlockFunction;
 
     protected MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
-                             BiConsumer<VaadinService, UI> addPriceBlockFunction,
+                             ComboBoxValueChangeFunction addPriceBlockFunction,
                              String marketsComboBoxLabel) {
         super();
 
@@ -55,14 +53,20 @@ public class MainTabSection extends VerticalLayout {
 
         marketsComboBox.setLabel(marketsComboBoxLabel);
         marketsComboBox.addValueChangeListener(onChange ->
-                marketsComboBoxValueChangeFunction.buttonAction(VaadinService.getCurrent(),
+                marketsComboBoxValueChangeFunction.onChangeAction(VaadinService.getCurrent(),
+                        UI.getCurrent(), onChange.getValue())
+        );
+
+        basePairComboBox.setLabel("Prices by Base Pair");
+        basePairComboBox.addValueChangeListener(onChange ->
+                addPriceBlockFunction.onChangeAction(VaadinService.getCurrent(),
                         UI.getCurrent(), onChange.getValue())
         );
 
         priceBlocksScroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
         priceBlocksScroller.setWidthFull();
-        buttonLayout.add(createButton(), marketsComboBox);
-        add(buttonLayout, priceBlocksScroller, loadingText,
+        comboBoxLayout.add(basePairComboBox, marketsComboBox);
+        add(comboBoxLayout, priceBlocksScroller, loadingText,
                 progressBar, currentChart);
 
         progressBar.setIndeterminate(true);
@@ -103,17 +107,10 @@ public class MainTabSection extends VerticalLayout {
     }
 
     public static MainTabSection create(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
-                                        BiConsumer<VaadinService, UI> addPriceBlockFunction,
+                                        ComboBoxValueChangeFunction addPriceBlockFunction,
                                         String tokenComboBoxLabel) {
-        return new MainTabSection(marketsComboBoxValueChangeFunction, addPriceBlockFunction, tokenComboBoxLabel);
-    }
-
-    protected Button createButton() {
-        final var button = new Button("View Trading Pairs");
-        button.addClickListener(onClick ->
-                addPriceBlockFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
-
-        return button;
+        return new MainTabSection(marketsComboBoxValueChangeFunction,
+                addPriceBlockFunction, tokenComboBoxLabel);
     }
 
     public void showLoading() {
@@ -139,8 +136,11 @@ public class MainTabSection extends VerticalLayout {
         tickerLayout.add(component);
     }
 
-    public void populateMarketsComboBox(Stream<String> items) {
-        marketsComboBox.setItems(items);
+    public void populateMarketDataComboBoxes(List<String> items) {
+        marketsComboBox.setItems(items.stream());
+        basePairComboBox.setItems(items.stream()
+                .filter(item -> item.contains("-"))
+                .map(item -> item.split("-")[0]));
     }
 
     public void updateCurrentChart(VerticalLayout verticalLayout) {
@@ -150,6 +150,6 @@ public class MainTabSection extends VerticalLayout {
 
     @FunctionalInterface
     public interface ComboBoxValueChangeFunction {
-        void buttonAction(VaadinService vaadinService, UI ui, String value);
+        void onChangeAction(VaadinService vaadinService, UI ui, String value);
     }
 }
