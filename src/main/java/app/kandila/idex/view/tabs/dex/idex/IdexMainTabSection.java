@@ -11,8 +11,6 @@ public class IdexMainTabSection extends MainTabSection {
                                BiConsumer<VaadinService, UI> showTickerButtonFunction) {
 
         super(buttonValueChange, showTickerButtonFunction, "IDEX Markets");
-
-        add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
     public static IdexMainTabSection create(ButtonValueChange buttonValueChange,

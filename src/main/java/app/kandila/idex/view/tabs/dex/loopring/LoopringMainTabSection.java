@@ -12,8 +12,6 @@ public class LoopringMainTabSection extends MainTabSection {
                                    BiConsumer<VaadinService, UI> showTickerButtonFunction) {
 
         super(buttonValueChange, showTickerButtonFunction, "Loopring Markets");
-
-        add(createButton(), tokensComboBox, loadingText, progressBar);
     }
 
     public static LoopringMainTabSection create(ButtonValueChange buttonValueChange,

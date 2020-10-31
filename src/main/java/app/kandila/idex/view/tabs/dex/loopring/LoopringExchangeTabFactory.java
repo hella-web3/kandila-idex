@@ -76,6 +76,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
     private void addTicker(VaadinService vaadinService, UI currentUI) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
+        mainTabSection.clearDisplayArea();
 
         loopringHttpService.markets()
                 .delaySubscription(Duration.ofMillis(100))

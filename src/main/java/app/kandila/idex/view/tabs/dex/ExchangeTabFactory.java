@@ -52,6 +52,7 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
                                        String market,
                                        MainTabSection mainTabSection) {
 
+        mainTabSection.clearDisplayArea();
         mainTabSection.showLoading();
 
         candleMono.doOnSuccess(candlesResponses -> {

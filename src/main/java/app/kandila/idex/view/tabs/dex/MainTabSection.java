@@ -26,6 +26,8 @@ import java.util.function.BiConsumer;
 public abstract class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
+    protected final HorizontalLayout buttonLayout = CenterHorLayout.create().withPadding();
+
     protected final Label loadingText = new Label("");
 
     protected final ProgressBar progressBar = new ProgressBar();
@@ -55,7 +57,9 @@ public abstract class MainTabSection extends VerticalLayout {
 
         scroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
         scroller.setWidthFull();
-        add(scroller, currentChart);
+        buttonLayout.add(createButton(), tokensComboBox);
+        add(buttonLayout, scroller, loadingText,
+                progressBar, currentChart);
 
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
@@ -66,8 +70,7 @@ public abstract class MainTabSection extends VerticalLayout {
         setAlignItems(FlexComponent.Alignment.CENTER);
         setAlignSelf(Alignment.CENTER);
         setSpacing(true);
-        setPadding(true);
-        setMargin(true);
+        setPadding(false);
         setWidthFull();
         setHeightFull();
     }
@@ -113,6 +116,11 @@ public abstract class MainTabSection extends VerticalLayout {
         loadingText.setVisible(false);
     }
 
+    public void clearDisplayArea() {
+        tickerLayout.removeAll();
+        remove(currentChart);
+    }
+
     public void removeFromTicker(Component component) {
         tickerLayout.remove(component);
     }
@@ -126,7 +134,6 @@ public abstract class MainTabSection extends VerticalLayout {
     }
 
     public void updateCurrentChart(VerticalLayout verticalLayout) {
-        remove(currentChart);
         currentChart = verticalLayout;
         add(currentChart);
     }

@@ -68,7 +68,7 @@ vaadin-tab.side-tab label {
 }
 
 vaadin-vertical-layout.sidebar-section {
-    max-width: 300px;
+    max-width: 250px;
     background-color: #f9f9f9;
     display: none;
 }
@@ -92,10 +92,13 @@ vaadin-vertical-layout.sidebar-section {
     padding: 1px 1px 1px 1px;
 }
 
-.basic-panel {
-    border-radius: 3px;
+div.basic-panel {
+    border-radius: 4px;
     box-shadow: 0 0 .1em .1em rgba(0, 0, 0, 0.15);
-    padding: .001em .001em .001em .001em;
+}
+
+div.basic-panel label {
+    font-size: var(--lumo-font-size-xs);
 }
 
 .delta-up {

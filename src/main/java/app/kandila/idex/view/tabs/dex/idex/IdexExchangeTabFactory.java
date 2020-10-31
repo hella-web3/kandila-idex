@@ -91,6 +91,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
     private void addTicker(VaadinService vaadinService, UI currentUI) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
+        mainTabSection.clearDisplayArea();
 
         idexHttpService.marketsFlux()
                 .delaySubscription(Duration.ofMillis(100))

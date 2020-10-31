@@ -83,6 +83,8 @@ public class PriceBlock extends Div {
             this.animator = animator;
             this.open = Optional.ofNullable(open).orElse("0");
             this.close = Optional.ofNullable(close).orElse("0");
+
+            priceBlock.setSpacing(false);
         }
 
         public PriceBlockBuilder setLabel(String label) {
