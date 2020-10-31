@@ -20,7 +20,6 @@ import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -29,7 +28,7 @@ import static java.util.stream.Collectors.toCollection;
 public class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
-    protected final HorizontalLayout comboBoxLayout = CenterHorLayout.create().withPadding();
+    protected final HorizontalLayout comboBoxLayout = CenterHorLayout.create();
 
     protected final Label loadingText = new Label("");
 
@@ -61,14 +60,17 @@ public class MainTabSection extends VerticalLayout {
                         UI.getCurrent(), onChange.getValue())
         );
 
+
         basePairComboBox.setLabel("Prices by Base Pair");
         basePairComboBox.addValueChangeListener(onChange ->
                 addPriceBlockFunction.onChangeAction(VaadinService.getCurrent(),
                         UI.getCurrent(), onChange.getValue())
         );
 
+
         priceBlocksScroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
         priceBlocksScroller.setWidthFull();
+
         comboBoxLayout.add(basePairComboBox, marketsComboBox);
         add(comboBoxLayout, priceBlocksScroller, loadingText,
                 progressBar, currentChart);

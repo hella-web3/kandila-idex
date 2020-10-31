@@ -1,6 +1,8 @@
 package app.kandila.idex.view.tabs.dex;
 
+import app.kandila.idex.view.common.CenterHorLayout;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import reactor.core.publisher.Mono;
 
@@ -39,13 +41,12 @@ public class ExchangeTab<T> extends SplitLayout {
         this.sideTabSection = sideTabSection;
         sideTabSection.setClassName("sidebar-section");
 
-
         setOrientation(Orientation.HORIZONTAL);
         setWidthFull();
 
         addToPrimary(mainTabSection);
-        addToSecondary(sideTabSection);
-        setSecondaryStyle("maxWidth", "300px");
+        addToSecondary(CenterHorLayout.create(new Label("Details")), sideTabSection);
+        setSecondaryStyle("maxWidth", "90px");
         setSecondaryStyle("background-color", "#f9f9f9");
     }
 
