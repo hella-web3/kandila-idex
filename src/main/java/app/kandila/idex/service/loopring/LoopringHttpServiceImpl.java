@@ -86,7 +86,7 @@ public class LoopringHttpServiceImpl {
     public Mono<LoopringCandle> candles(String market) {
 
         return loopringWebClient.get()
-                .uri("/v2/candlestick?market={market}&interval=1d&limit=10", market)
+                .uri("/v2/candlestick?market={market}&interval=1d&limit=15", market)
                 .exchange()
                 .log()
                 .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))

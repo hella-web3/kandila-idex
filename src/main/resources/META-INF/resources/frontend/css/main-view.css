@@ -78,12 +78,16 @@ vaadin-vertical-layout.sidebar-section {
 }
 
 .pull-right {
-    float: left;
+    float: right;
 }
 
 .pull-right {
     margin-left: auto;
     margin-right: var(--lumo-space-m);
+}
+
+vaadin-horizontal-layout.dialog-controls {
+    float: right;
 }
 
 .basic-padding {

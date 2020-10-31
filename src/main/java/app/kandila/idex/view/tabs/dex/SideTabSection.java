@@ -1,6 +1,7 @@
 package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.common.DialogWithControls;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -19,9 +20,9 @@ public abstract class SideTabSection extends VerticalLayout {
 
     private ExchangeSocialDetails socialAndLinksLayout;
 
-    private Dialog infoDetailsDialog = new Dialog();
+    private final Dialog infoDetailsDialog;
 
-    private Dialog socialAndLinksDetailsDialog = new Dialog();
+    private final Dialog socialAndLinksDetailsDialog;
 
     public SideTabSection(ExchangeSocialDetails socialAndLinksLayout, String detailsLabel) {
         super();
@@ -30,11 +31,11 @@ public abstract class SideTabSection extends VerticalLayout {
         infoLayout = createLayout();
         infoDetails = createInfoDetails(detailsLabel, infoLayout);
         infoDetails.setOpened(true);
-        infoDetailsDialog.add(infoDetails);
+        infoDetailsDialog = DialogWithControls.create(infoDetails);
 
         socialAndLinksDetails = createSocialAndLinksDetails(socialAndLinksLayout);
         socialAndLinksDetails.setOpened(true);
-        socialAndLinksDetailsDialog.add(socialAndLinksDetails);
+        socialAndLinksDetailsDialog = DialogWithControls.create(socialAndLinksLayout);
 
         infoDetailsIcon = FontAwesome.Solid.INFO_CIRCLE.create();
         infoDetailsIcon.addClickListener(onClick -> infoDetailsDialog.open());

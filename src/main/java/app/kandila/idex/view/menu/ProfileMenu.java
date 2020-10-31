@@ -1,5 +1,6 @@
 package app.kandila.idex.view.menu;
 
+import app.kandila.idex.view.common.DialogWithControls;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
@@ -27,9 +28,11 @@ public class ProfileMenu extends ContextMenu {
         setOpenOnClick(true);
         setTarget(target);
 
-        dialog = new Dialog();
-        dialog.add(new HorizontalLayout(FontAwesome.Solid.EXCLAMATION_CIRCLE.create(), new Text(" Profiles are currently disabled in alpha")));
+        final var dialogContent = new HorizontalLayout(FontAwesome.Solid.EXCLAMATION_CIRCLE.create(),
+                new Text(" Profiles are currently disabled in alpha"));
+        dialogContent.setSpacing(true);
 
+        dialog = DialogWithControls.create(dialogContent);
         dialogEvent = event -> dialog.open();
 
         profile = new HorizontalLayout(FontAwesome.Solid.USER_CIRCLE.create(), new Label("Profile"));
