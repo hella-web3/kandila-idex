@@ -53,7 +53,6 @@ public class MainView extends AppLayout implements InitializingBean {
     public void changeToDeFiInfoMainContentPage() {
         setContent(deFiMainContentPage);
 
-        UI ui = UI.getCurrent();
         deFiMainContentPage.setupSideTabs();
     }
 }

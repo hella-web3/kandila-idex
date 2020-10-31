@@ -22,6 +22,8 @@ public class DrawerContent extends VerticalLayout {
         dexInfoTab.setId("dexInfoTab");
         final Tab defiInfoTab = new Tab("Defi Info");
         defiInfoTab.setId("defiInfoTab");
+        final Tab arbitrageDashboardTab = new Tab("Arbitrage Dashboard");
+        arbitrageDashboardTab.setId("arbitrageDashboardTab");
 
         final Tabs mainTabs = new Tabs(dexInfoTab, defiInfoTab);
         mainTabs.setOrientation(Tabs.Orientation.VERTICAL);

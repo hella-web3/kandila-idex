@@ -8,11 +8,11 @@ function addCssBlock(block) {
  tpl.innerHTML = block;
  document.head.appendChild(tpl.content);
 }
-import $css_0 from '@vaadin/flow-frontend/css/main-view.css';
+import $css_0 from '@vaadin/flow-frontend/viewtransitions/animations.css';
 addCssBlock(`<custom-style><style>${$css_0}</style></custom-style>`);
 import $css_1 from '@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper-styles.css';
 addCssBlock(`<dom-module id="apex-charts-style"><template><style>${$css_1}</style></template></dom-module>`);
-import $css_2 from '@vaadin/flow-frontend/viewtransitions/animations.css';
+import $css_2 from '@vaadin/flow-frontend/css/main-view.css';
 addCssBlock(`<custom-style><style>${$css_2}</style></custom-style>`);
 import $css_3 from '@vaadin/flow-frontend/animate.css/animations.min.css';
 addCssBlock(`<custom-style><style>${$css_3}</style></custom-style>`);

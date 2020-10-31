@@ -95,6 +95,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
         idexHttpService.marketsFlux()
                 .delaySubscription(Duration.ofMillis(100))
                 .delayElements(Duration.ofMillis(200))
+                .limitRequest(10)
                 .subscribe(market ->
 
                         idexHttpService.tickers(market.getMarket())

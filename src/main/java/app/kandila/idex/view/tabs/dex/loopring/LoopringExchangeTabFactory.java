@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
+import static app.kandila.idex.view.tabs.dex.ExchangeTabFactory.getDelta;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 
 @SpringComponent
@@ -91,6 +92,8 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                 VaadinService.setCurrent(vaadinService);
 
                                 loopringTicker.getData().stream()
+                                        .filter(ticker -> !ticker.getOpenPrice().isEmpty()
+                                                && !ticker.getOpenPrice().isEmpty())
                                         .forEach(ticker ->
                                                 currentUI.access(() -> {
 
@@ -98,7 +101,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                             .builder(Animator.init(currentUI), ticker.getOpenPrice(), ticker.getClosingPrice())
                                                             .setLabel(ticker.getTradingPairId())
                                                             .setPrice(ticker.getHighestBidPrice())
-                                                            .setDelta("").build();
+                                                            .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice())).build();
 
                                                     mainTabSection.removeFromTicker(spinner);
                                                     mainTabSection.addToTicker(priceBlock);

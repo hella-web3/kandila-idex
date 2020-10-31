@@ -22,6 +22,7 @@ import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.InitializingBean;
 import reactor.core.publisher.Mono;
 
+import java.text.NumberFormat;
 import java.util.List;
 
 public interface ExchangeTabFactory<T, U> extends InitializingBean {
@@ -88,4 +89,19 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
     }
 
     Series<Coordinate> convertCandlesDataToSeriesData(U candlesResponse);
+
+    static String getDelta(String open, String close) {
+
+        if(open.isEmpty() || close.isEmpty()) {
+            return "";
+        }
+
+        final Double openVal = Double.parseDouble(open);
+        final Double closeVal = Double.parseDouble(close);
+
+        NumberFormat numberFormat = NumberFormat.getNumberInstance();
+        numberFormat.setMaximumFractionDigits(2);
+
+        return numberFormat.format(openVal/closeVal);
+    }
 }
