@@ -22,8 +22,9 @@ import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
-public abstract class MainTabSection extends VerticalLayout {
+public class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
     protected final HorizontalLayout buttonLayout = CenterHorLayout.create().withPadding();
@@ -32,33 +33,36 @@ public abstract class MainTabSection extends VerticalLayout {
 
     protected final ProgressBar progressBar = new ProgressBar();
 
-    protected MainTabSection.ButtonValueChange buttonValueChange;
+    protected ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction;
 
     protected VerticalLayout currentChart = CenterVertLayout.create();
 
-    protected ComboBox<String> tokensComboBox = new ComboBox<>();
+    protected ComboBox<String> marketsComboBox = new ComboBox<>();
 
-    protected Scroller scroller;
+    protected ComboBox<String> basePairComboBox = new ComboBox<>();
 
-    protected BiConsumer<VaadinService, UI> showTickerButtonFunction;
+    protected Scroller priceBlocksScroller;
 
-    public MainTabSection(ButtonValueChange buttonValueChange,
-                          BiConsumer<VaadinService, UI> showTickerButtonFunction,
-                          String tokenComboBoxLabel) {
+    protected BiConsumer<VaadinService, UI> addPriceBlockFunction;
+
+    protected MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
+                             BiConsumer<VaadinService, UI> addPriceBlockFunction,
+                             String marketsComboBoxLabel) {
         super();
 
-        this.buttonValueChange = buttonValueChange;
-        this.showTickerButtonFunction = showTickerButtonFunction;
+        this.marketsComboBoxValueChangeFunction = marketsComboBoxValueChangeFunction;
+        this.addPriceBlockFunction = addPriceBlockFunction;
 
-        tokensComboBox.setLabel(tokenComboBoxLabel);
-        tokensComboBox.addValueChangeListener(onChange ->
-                buttonValueChange.buttonAction(VaadinService.getCurrent(), UI.getCurrent(), onChange.getValue())
+        marketsComboBox.setLabel(marketsComboBoxLabel);
+        marketsComboBox.addValueChangeListener(onChange ->
+                marketsComboBoxValueChangeFunction.buttonAction(VaadinService.getCurrent(),
+                        UI.getCurrent(), onChange.getValue())
         );
 
-        scroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
-        scroller.setWidthFull();
-        buttonLayout.add(createButton(), tokensComboBox);
-        add(buttonLayout, scroller, loadingText,
+        priceBlocksScroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
+        priceBlocksScroller.setWidthFull();
+        buttonLayout.add(createButton(), marketsComboBox);
+        add(buttonLayout, priceBlocksScroller, loadingText,
                 progressBar, currentChart);
 
         progressBar.setIndeterminate(true);
@@ -98,10 +102,16 @@ public abstract class MainTabSection extends VerticalLayout {
         return spinner;
     }
 
+    public static MainTabSection create(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
+                                        BiConsumer<VaadinService, UI> addPriceBlockFunction,
+                                        String tokenComboBoxLabel) {
+        return new MainTabSection(marketsComboBoxValueChangeFunction, addPriceBlockFunction, tokenComboBoxLabel);
+    }
+
     protected Button createButton() {
         final var button = new Button("View Trading Pairs");
         button.addClickListener(onClick ->
-                showTickerButtonFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
+                addPriceBlockFunction.accept(VaadinService.getCurrent(), UI.getCurrent()));
 
         return button;
     }
@@ -129,8 +139,8 @@ public abstract class MainTabSection extends VerticalLayout {
         tickerLayout.add(component);
     }
 
-    public ComboBox<String> tokenComboBox() {
-        return tokensComboBox;
+    public void populateMarketsComboBox(Stream<String> items) {
+        marketsComboBox.setItems(items);
     }
 
     public void updateCurrentChart(VerticalLayout verticalLayout) {
@@ -139,7 +149,7 @@ public abstract class MainTabSection extends VerticalLayout {
     }
 
     @FunctionalInterface
-    public interface ButtonValueChange {
+    public interface ComboBoxValueChangeFunction {
         void buttonAction(VaadinService vaadinService, UI ui, String value);
     }
 }

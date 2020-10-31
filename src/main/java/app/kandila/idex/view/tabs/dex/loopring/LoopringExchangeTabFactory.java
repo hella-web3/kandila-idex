@@ -30,21 +30,24 @@ import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
+    public static final String HTTPS_LOOPRING_IO = "https://loopring.io/";
+
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
 
     private SideTabSection sideTabSection = LoopringSideTabSection.create();
 
-    private LoopringMainTabSection mainTabSection = LoopringMainTabSection.create(this::getCandlesAndBuildChart, this::addTicker);
+    private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
+            this::addTicker, "Loopring Market Graphs");
 
-    private BiConsumer<MainTabSection, LoopringMarket> mainTabSectionFunction;
+    private BiConsumer<MainTabSection, LoopringMarket> populateMarketsComboBoxFunction;
 
     private ExchangeTab<LoopringMarket> exchangeTab;
 
     @Override
     public ExchangeTab<LoopringMarket> create() {
         exchangeTab = ExchangeTab
-                .create(mainTabSection, sideTabSection, mainTabSectionFunction, loopringHttpService.markets());
+                .create(mainTabSection, sideTabSection, populateMarketsComboBoxFunction, loopringHttpService.markets());
 
         exchangeTab.setMarketsDropdownFunction();
         return exchangeTab;
@@ -53,8 +56,10 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
     @Override
     public void afterPropertiesSet() {
 
-        mainTabSectionFunction = (mainTabSectionVal, loopringMarket) ->
-                mainTabSectionVal.tokenComboBox().setItems(loopringMarket.getData().stream().map(market -> market.getMarket()));
+        populateMarketsComboBoxFunction = (mainTabSectionVal, loopringMarket) ->
+                mainTabSectionVal.populateMarketsComboBox(loopringMarket.getData()
+                        .stream()
+                        .map(market -> market.getMarket()));
 
         showExchangeInfo();
     }
@@ -65,7 +70,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 .doOnSuccess(exchange -> {
 
                     final var exchangeInfoDetails = ExchangeInfoDetails.create()
-                            .home("https://loopring.io/")
+                            .home(HTTPS_LOOPRING_IO)
                             .address(exchange.getData().getExchangeAddress());
 
                     sideTabSection.getInfoLayout().add(exchangeInfoDetails);

@@ -29,14 +29,17 @@ import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {
+    public static final String HTTPS_IDEX_IO = "https://idex.io/";
+
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
     private SideTabSection sideTabSection = IdexSideTabSection.create();
 
-    private IdexMainTabSection mainTabSection = IdexMainTabSection.create(this::getCandlesAndBuildChart, this::addTicker);
+    private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
+            this::addPriceBlock, "IDEX Market Graphs");
 
-    private BiConsumer<MainTabSection, List<Market>> mainTabSectionFunction;
+    private BiConsumer<MainTabSection, List<Market>> populateMarketsComboBoxFunction;
 
     private ExchangeTab<List<Market>> exchangeTab;
 
@@ -50,7 +53,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
     @Override
     public ExchangeTab<List<Market>> create() {
         exchangeTab = ExchangeTab.create(mainTabSection, sideTabSection,
-                mainTabSectionFunction, idexHttpService.allMarkets());
+                populateMarketsComboBoxFunction, idexHttpService.allMarkets());
 
         exchangeTab.setMarketsDropdownFunction();
         return exchangeTab;
@@ -59,8 +62,10 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
     @Override
     public void afterPropertiesSet() {
 
-        mainTabSectionFunction = (mainTabSectionVal, marketList) ->
-                mainTabSection.tokenComboBox().setItems(marketList.stream().map(market -> market.getMarket()));
+        populateMarketsComboBoxFunction = (mainTabSectionVal, marketList) ->
+                mainTabSection.populateMarketsComboBox(marketList
+                        .stream()
+                        .map(market -> market.getMarket()));
 
         showExchangeInfo();
     }
@@ -72,7 +77,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 .doOnSuccess(exchange -> {
 
                     final var exchangeInfoDetails = ExchangeInfoDetails.create()
-                            .home("https://loopring.io/")
+                            .home(HTTPS_IDEX_IO)
                             .clock(exchange.getServerTime() + "")
                             .address(exchange.getEthereumDepositContractAddress())
                             .price(exchange.getEthUsdPrice())
@@ -88,7 +93,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 }).log().subscribe();
     }
 
-    private void addTicker(VaadinService vaadinService, UI currentUI) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();

@@ -78,11 +78,8 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
 
             UI.getCurrent().access(() -> {
 
-                final VerticalLayout verticalLayout = CenterVertLayout.create();
-                verticalLayout.setWidthFull();
-                verticalLayout.add(new Hr(), candleStickChartBuilder.build());
-
-                mainTabSection.updateCurrentChart(verticalLayout);
+                mainTabSection.updateCurrentChart(
+                        CenterVertLayout.create(new Hr(), candleStickChartBuilder.build()));
                 mainTabSection.hideLoading();
                 UI.getCurrent().push();
             });
@@ -97,10 +94,10 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
             return "";
         }
 
-        final Double openVal = Double.parseDouble(open);
-        final Double closeVal = Double.parseDouble(close);
+        final var openVal = Double.parseDouble(open);
+        final var closeVal = Double.parseDouble(close);
 
-        NumberFormat numberFormat = NumberFormat.getNumberInstance();
+        final var numberFormat = NumberFormat.getNumberInstance();
         numberFormat.setMaximumFractionDigits(2);
 
         return numberFormat.format(openVal/closeVal);

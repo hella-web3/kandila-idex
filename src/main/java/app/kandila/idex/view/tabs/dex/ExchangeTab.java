@@ -49,9 +49,9 @@ public class ExchangeTab<T> extends SplitLayout {
     }
 
     public static <T> ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection,
-                                         BiConsumer<MainTabSection, T> mainTabSectionFunction,
+                                         BiConsumer<MainTabSection, T> populateMarketsComboBoxFunction,
                                          Mono<T> marketMono) {
-        return new ExchangeTab(mainTabSection, sideTabSection, mainTabSectionFunction, marketMono);
+        return new ExchangeTab(mainTabSection, sideTabSection, populateMarketsComboBoxFunction, marketMono);
     }
 
     public static String getISOString(long l) {
