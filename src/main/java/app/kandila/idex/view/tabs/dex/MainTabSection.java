@@ -21,6 +21,10 @@ import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
 
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static java.util.stream.Collectors.toCollection;
 
 public class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
@@ -136,11 +140,13 @@ public class MainTabSection extends VerticalLayout {
         tickerLayout.add(component);
     }
 
-    public void populateMarketDataComboBoxes(List<String> items) {
+    public void populateMarketDataComboBoxes(Set<String> items) {
         marketsComboBox.setItems(items.stream());
+
         basePairComboBox.setItems(items.stream()
                 .filter(item -> item.contains("-"))
-                .map(item -> item.split("-")[0]));
+                .map(item -> item.split("-")[0])
+                .collect(toCollection(TreeSet::new)).stream());
     }
 
     public void updateCurrentChart(VerticalLayout verticalLayout) {

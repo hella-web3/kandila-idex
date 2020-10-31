@@ -22,11 +22,14 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.function.BiConsumer;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
+import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {
@@ -67,7 +70,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 mainTabSection.populateMarketDataComboBoxes(marketList
                         .stream()
                         .map(market -> market.getMarket())
-                        .collect(toList()));
+                        .collect(toCollection(TreeSet::new)));
 
         showExchangeInfo();
     }
@@ -95,15 +98,16 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 }).log().subscribe();
     }
 
-    private void addPriceBlock(VaadinService vaadinService, UI currentUI, String basepair) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
 
         idexHttpService.marketsFlux()
                 .delaySubscription(Duration.ofMillis(100))
-                .delayElements(Duration.ofMillis(200))
-                .limitRequest(10)
+                .delayElements(Duration.ofMillis(100))
+                .filter(market -> market.getMarket().contains("-")
+                        && market.getMarket().split("-")[0].equalsIgnoreCase(basePair))
                 .subscribe(market ->
 
                         idexHttpService.tickers(market.getMarket())

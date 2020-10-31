@@ -21,13 +21,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.ExchangeTabFactory.getDelta;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
+import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
@@ -61,7 +64,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 mainTabSectionVal.populateMarketDataComboBoxes(loopringMarket.getData()
                         .stream()
                         .map(market -> market.getMarket())
-                        .collect(toList()));
+                        .collect(toCollection(TreeSet::new)));
 
         showExchangeInfo();
     }
