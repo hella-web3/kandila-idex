@@ -2,6 +2,8 @@ package app.kandila.idex.view.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.common.NewTabAnchor;
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
@@ -28,6 +30,8 @@ public class PriceBlock extends Div {
     VerticalLayout priceBlock = CenterVertLayout.create();
 
     HorizontalLayout deltaLine = CenterHorLayout.create();
+
+    HorizontalLayout controlsLine = CenterHorLayout.create();
 
     private Label label;
 
@@ -57,6 +61,8 @@ public class PriceBlock extends Div {
     }
 
     public static class PriceBlockBuilder {
+        HorizontalLayout controlsLine = CenterHorLayout.create();
+
         private Label label;
 
         private Label price;
@@ -137,7 +143,13 @@ public class PriceBlock extends Div {
 
             headerBlock.add(getIconImage(label.getText()), label);
             deltaLine.add(delta, deltaIcon);
-            priceBlock.add(headerBlock, new Hr(), price, deltaLine);
+
+            final var buyLink =
+                    NewTabAnchor.create(String.format("https://loopring.io/trade/%s", label.getText()), FontAwesome.Solid.SHOPPING_CART.create());
+
+            controlsLine.add(buyLink);
+
+            priceBlock.add(headerBlock, new Hr(), price, deltaLine,new Hr(), buyLink);
 
             pb.add(priceBlock);
 

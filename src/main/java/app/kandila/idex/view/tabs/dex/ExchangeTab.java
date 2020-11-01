@@ -48,6 +48,7 @@ public class ExchangeTab<T> extends SplitLayout {
         addToSecondary(CenterHorLayout.create(new Label("Details")), sideTabSection);
         setSecondaryStyle("maxWidth", "90px");
         setSecondaryStyle("background-color", "#f9f9f9");
+
     }
 
     public static <T> ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection,

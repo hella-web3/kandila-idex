@@ -7,7 +7,7 @@ public class LoopringSideTabSection extends SideTabSection {
     public LoopringSideTabSection() {
 
         super(ExchangeSocialDetails.create()
-                .home("https://loopring.org/#/")
+                .home("https://loopring.io/invite/6786")
                 .whitepaper("https://github.com/Loopring/protocols/blob/master/packages/loopring_v3/DESIGN.md", "Design Doc")
                 .blog("https://loopring.org/#/blog")
                 .code("https://github.com/Loopring/protocols/tree/master/packages/loopring_v3/contracts", "ETH Contracts")

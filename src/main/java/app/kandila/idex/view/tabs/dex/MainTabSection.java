@@ -2,8 +2,11 @@ package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.common.NewTabAnchor;
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
@@ -29,6 +32,8 @@ public class MainTabSection extends VerticalLayout {
     protected final HorizontalLayout tickerLayout = CenterHorLayout.create().withPadding();
 
     protected final HorizontalLayout comboBoxLayout = CenterHorLayout.create();
+
+    protected final HorizontalLayout infoLinksLayout = CenterHorLayout.create();
 
     protected final Label loadingText = new Label("");
 
@@ -72,7 +77,17 @@ public class MainTabSection extends VerticalLayout {
         priceBlocksScroller.setWidthFull();
 
         comboBoxLayout.add(basePairComboBox, marketsComboBox);
-        add(comboBoxLayout, priceBlocksScroller, loadingText,
+
+        final var signUpLink = NewTabAnchor.create("https://loopring.io/invite/6786", new Button(FontAwesome.Solid.USER_PLUS.create()));
+        final var feeScheduleLink = NewTabAnchor.create("https://loopring.io/document/fees",
+                new Button("Fee Schedule"));
+        final var faqLink = NewTabAnchor.create("https://medium.com/loopring-protocol/loopring-exchange-faq-196d6c40f6cf",
+                new Button(FontAwesome.Solid.QUESTION_CIRCLE.create()));
+        final var ethContractLink = NewTabAnchor.create("https://etherscan.io/address/loopringio.eth",
+                new Button(FontAwesome.Brands.ETHEREUM.create()));
+        infoLinksLayout.add(signUpLink, feeScheduleLink, faqLink, ethContractLink);
+
+        add(infoLinksLayout, comboBoxLayout, priceBlocksScroller, loadingText,
                 progressBar, currentChart);
 
         progressBar.setIndeterminate(true);
