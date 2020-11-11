@@ -1,5 +1,6 @@
 package app.kandila.idex.view.tabs.dex;
 
+import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
@@ -24,6 +25,7 @@ import reactor.core.publisher.Mono;
 
 import java.text.NumberFormat;
 import java.util.List;
+import java.util.function.Predicate;
 
 public interface ExchangeTabFactory<T, U> extends InitializingBean {
     ExchangeTab<T> create();

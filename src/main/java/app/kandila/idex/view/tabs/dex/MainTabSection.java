@@ -53,7 +53,8 @@ public class MainTabSection extends VerticalLayout {
 
     protected MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
                              ComboBoxValueChangeFunction addPriceBlockFunction,
-                             String marketsComboBoxLabel) {
+                             String marketsComboBoxLabel, String signUpUrl,
+                             String feeScheduleUrl, String faqUrl, String ethContractUrl) {
         super();
 
         this.marketsComboBoxValueChangeFunction = marketsComboBoxValueChangeFunction;
@@ -78,12 +79,12 @@ public class MainTabSection extends VerticalLayout {
 
         comboBoxLayout.add(basePairComboBox, marketsComboBox);
 
-        final var signUpLink = NewTabAnchor.create("https://loopring.io/invite/6786", new Button(FontAwesome.Solid.USER_PLUS.create()));
-        final var feeScheduleLink = NewTabAnchor.create("https://loopring.io/document/fees",
+        final var signUpLink = NewTabAnchor.create(signUpUrl, new Button(FontAwesome.Solid.USER_PLUS.create()));
+        final var feeScheduleLink = NewTabAnchor.create(feeScheduleUrl,
                 new Button("Fee Schedule"));
-        final var faqLink = NewTabAnchor.create("https://medium.com/loopring-protocol/loopring-exchange-faq-196d6c40f6cf",
+        final var faqLink = NewTabAnchor.create(faqUrl,
                 new Button(FontAwesome.Solid.QUESTION_CIRCLE.create()));
-        final var ethContractLink = NewTabAnchor.create("https://etherscan.io/address/loopringio.eth",
+        final var ethContractLink = NewTabAnchor.create(ethContractUrl,
                 new Button(FontAwesome.Brands.ETHEREUM.create()));
         infoLinksLayout.add(signUpLink, feeScheduleLink, faqLink, ethContractLink);
 
@@ -129,9 +130,11 @@ public class MainTabSection extends VerticalLayout {
 
     public static MainTabSection create(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
                                         ComboBoxValueChangeFunction addPriceBlockFunction,
-                                        String tokenComboBoxLabel) {
+                                        String tokenComboBoxLabel, String signUpUrl,
+                                        String feeScheduleUrl, String faqString, String ethContractUrl) {
+
         return new MainTabSection(marketsComboBoxValueChangeFunction,
-                addPriceBlockFunction, tokenComboBoxLabel);
+                addPriceBlockFunction, tokenComboBoxLabel, signUpUrl, feeScheduleUrl, faqString, ethContractUrl);
     }
 
     public void showLoading() {

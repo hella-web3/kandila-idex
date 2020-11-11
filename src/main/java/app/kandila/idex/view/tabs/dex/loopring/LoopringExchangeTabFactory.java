@@ -2,6 +2,7 @@ package app.kandila.idex.view.tabs.dex.loopring;
 
 import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringMarket;
+import app.kandila.idex.model.loopring.LoopringMarketData;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
@@ -23,14 +24,13 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.ExchangeTabFactory.getDelta;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toSet;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
@@ -42,7 +42,11 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
     private SideTabSection sideTabSection = LoopringSideTabSection.create();
 
     private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
-            this::addTicker, "Loopring Market Graphs");
+            this::addTicker, "Loopring Market Graphs",
+            "https://loopring.io/invite/6786",
+            "https://loopring.io/document/fees",
+            "https://medium.com/loopring-protocol/loopring-exchange-faq-196d6c40f6cf",
+            "https://etherscan.io/address/loopringio.eth");
 
     private BiConsumer<MainTabSection, LoopringMarket> populateMarketsComboBoxFunction;
 
@@ -94,8 +98,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
                     final var marketParam = marketObject.getData()
                             .stream()
-                            .filter(market -> market.getMarket().contains("-")
-                                    && market.getMarket().split("-")[0].equalsIgnoreCase(basePair))
+                            .filter(filterMarketPairStrings(basePair))
                             .map(market -> market.getMarket())
                             .collect(Collectors.joining(","));
 
@@ -123,6 +126,11 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                         );
                             }).log().subscribe();
                 });
+    }
+
+    private Predicate<LoopringMarketData> filterMarketPairStrings(String basePair) {
+        return market -> market.getMarket().contains("-")
+                && market.getMarket().split("-")[0].equalsIgnoreCase(basePair);
     }
 
     @Override

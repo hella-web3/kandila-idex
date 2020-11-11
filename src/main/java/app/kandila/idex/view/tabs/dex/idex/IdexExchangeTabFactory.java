@@ -24,12 +24,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toSet;
 
 @SpringComponent
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {
@@ -41,11 +40,19 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
     private SideTabSection sideTabSection = IdexSideTabSection.create();
 
     private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
-            this::addPriceBlock, "IDEX Market Graphs");
+            this::addPriceBlock, "IDEX Market Graphs", "https://exchange.idex.io/",
+            "",
+            "https://idex.io/",
+            "https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208");
 
     private BiConsumer<MainTabSection, List<Market>> populateMarketsComboBoxFunction;
 
     private ExchangeTab<List<Market>> exchangeTab;
+
+    static Predicate<Market> filterMarketPairStrings(String basePair) {
+        return market -> market.getMarket().contains("-")
+                && market.getMarket().split("-")[0].equalsIgnoreCase(basePair);
+    }
 
     @Override
     public Series<Coordinate> convertCandlesDataToSeriesData(CandlesResponse candlesResponse) {
@@ -106,8 +113,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
         idexHttpService.marketsFlux()
                 .delaySubscription(Duration.ofMillis(100))
                 .delayElements(Duration.ofMillis(100))
-                .filter(market -> market.getMarket().contains("-")
-                        && market.getMarket().split("-")[0].equalsIgnoreCase(basePair))
+                .filter(filterMarketPairStrings(basePair))
                 .subscribe(market ->
 
                         idexHttpService.tickers(market.getMarket())
