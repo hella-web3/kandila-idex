@@ -16,24 +16,28 @@ public class WebClientConfig {
     private static final String COMPOUND_HTTPS_V2_BASE_URL = "https://api.compound.finance/api";
 
     @Value("${spring.devtools.app.kandila.idex.a}")
-    private String apiKey;
+    private String idexA;
 
     @Value("${spring.devtools.app.kandila.idex.s}")
-    private String apiS;
+    private String idexS;
+
+    @Value("${spring.devtools.app.kandila.loopring.a}")
+    private String loopringA;
 
     @Bean
     public WebClient idexWebClient() {
 
         return WebClient.builder().baseUrl(IDEX_HTTPS_V2_BASE_URL).defaultHeaders(httpHeaders -> {
-            httpHeaders.set("IDEX-API-Key", apiKey);
-            httpHeaders.set("IDEX-HMAC-Signature", new HmacUtils(HmacAlgorithms.HMAC_SHA_512, apiS.getBytes()).hmacHex(apiS.getBytes()));
+            httpHeaders.set("IDEX-API-Key", idexA);
+            httpHeaders.set("IDEX-HMAC-Signature", new HmacUtils(HmacAlgorithms.HMAC_SHA_512, idexS.getBytes()).hmacHex(idexS.getBytes()));
         }).build();
     }
 
     @Bean
     public WebClient loopringWebClient() {
-
-        return WebClient.create(LOOPRING_HTTPS_V2_BASE_URL);
+        return WebClient.builder().baseUrl(LOOPRING_HTTPS_V2_BASE_URL).defaultHeaders(httpHeaders -> {
+            httpHeaders.set("X-API-SIG", loopringA);
+        }).build();
     }
 
     @Bean
