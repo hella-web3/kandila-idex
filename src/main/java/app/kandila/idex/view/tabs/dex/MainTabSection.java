@@ -2,11 +2,11 @@ package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
-import app.kandila.idex.view.common.NewTabAnchor;
-import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
+import com.vaadin.componentfactory.Tooltip;
+import com.vaadin.componentfactory.TooltipAlignment;
+import com.vaadin.componentfactory.TooltipPosition;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
@@ -33,8 +33,6 @@ public class MainTabSection extends VerticalLayout {
 
     protected final HorizontalLayout comboBoxLayout = CenterHorLayout.create();
 
-    protected final HorizontalLayout infoLinksLayout = CenterHorLayout.create();
-
     protected final Label loadingText = new Label("");
 
     protected final ProgressBar progressBar = new ProgressBar();
@@ -50,10 +48,6 @@ public class MainTabSection extends VerticalLayout {
     protected Scroller priceBlocksScroller;
 
     protected ComboBoxValueChangeFunction addPriceBlockFunction;
-
-    public static MainTabSectionBuilder builder() {
-        return new MainTabSectionBuilder();
-    }
 
     MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
                    ComboBoxValueChangeFunction addPriceBlockFunction,
@@ -83,33 +77,32 @@ public class MainTabSection extends VerticalLayout {
 
         comboBoxLayout.add(basePairComboBox, marketsComboBox);
 
-        final var signUpLink = NewTabAnchor.create(signUpUrl, new Button(FontAwesome.Solid.USER_PLUS.create()));
-        final var feeScheduleLink = NewTabAnchor.create(feeScheduleUrl,
-                new Button("Fee Schedule"));
-        final var faqLink = NewTabAnchor.create(faqUrl,
-                new Button(FontAwesome.Solid.QUESTION_CIRCLE.create()));
-        final var ethContractLink = NewTabAnchor.create(ethContractUrl,
-                new Button(FontAwesome.Brands.ETHEREUM.create()));
-        final var newsLink = NewTabAnchor.create(newsUrl,
-                new Button(FontAwesome.Solid.NEWSPAPER.create()));
-
-        infoLinksLayout.add(signUpLink, feeScheduleLink, faqLink, ethContractLink, newsLink);
-
-        add(infoLinksLayout, comboBoxLayout, priceBlocksScroller, loadingText,
-                progressBar, currentChart);
-
-        progressBar.setIndeterminate(true);
-        progressBar.setVisible(false);
-        loadingText.setText("Loading Chart...");
-        loadingText.setVisible(false);
-
-        setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        //setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
         setAlignSelf(Alignment.CENTER);
         setSpacing(true);
         setPadding(false);
         setWidthFull();
         setHeightFull();
+
+        final var mainTabSectionInfoLinks = MainTabSectionInfoLinks.builder()
+                .setEthContractUrl(ethContractUrl)
+                .setFaqUrl(faqUrl)
+                .setFeeScheduleUrl(feeScheduleUrl)
+                .setNewsUrl(newsUrl)
+                .setSignUpUrl(signUpUrl)
+                .create();
+
+        add(mainTabSectionInfoLinks, comboBoxLayout, priceBlocksScroller, loadingText, progressBar, currentChart);
+
+        progressBar.setIndeterminate(true);
+        progressBar.setVisible(false);
+        loadingText.setText("Loading Chart...");
+        loadingText.setVisible(false);
+    }
+
+    public static MainTabSectionBuilder builder() {
+        return new MainTabSectionBuilder();
     }
 
     public static Icon setSpinner(UI currentUI, MainTabSection mainTabSection) {

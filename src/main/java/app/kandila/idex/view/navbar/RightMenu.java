@@ -1,8 +1,10 @@
 package app.kandila.idex.view.navbar;
 
+import app.kandila.idex.view.common.BottomTooltip;
 import app.kandila.idex.view.menu.NotificationMenu;
 import app.kandila.idex.view.menu.ProfileMenu;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
@@ -20,7 +22,9 @@ public class RightMenu extends HorizontalLayout {
         final var userMenuButton = new Button(USER.create());
         final var notificationButton = new Button(BELL_O.create());
         final var walletButton = new Button(WALLET.create());
-        walletButton.setEnabled(false);
+        walletButton.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+        final var tooltip =
+                BottomTooltip.create(walletButton, "Wallet integration is not available yet");
 
         profileMenu = ProfileMenu.create(userMenuButton);
         notificationMenu = NotificationMenu.create(notificationButton);
@@ -30,7 +34,7 @@ public class RightMenu extends HorizontalLayout {
         setPadding(true);
         setClassName("pull-right");
 
-        add(notificationButton, walletButton, userMenuButton);
+        add(notificationButton, walletButton, tooltip, userMenuButton);
     }
 
     public static RightMenu create() {
