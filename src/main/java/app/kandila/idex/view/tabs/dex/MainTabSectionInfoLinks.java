@@ -39,6 +39,8 @@ public class MainTabSectionInfoLinks extends HorizontalLayout {
 
     private NewTabAnchor createButton(String url, Component icon, String tooltipText) {
         final var button = new Button(icon);
+        button.getElement().setAttribute("title", tooltipText);
+
         final var link = NewTabAnchor.create(url, button);
 
         return link;

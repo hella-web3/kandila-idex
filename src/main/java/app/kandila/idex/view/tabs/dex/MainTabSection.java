@@ -77,14 +77,6 @@ public class MainTabSection extends VerticalLayout {
 
         comboBoxLayout.add(basePairComboBox, marketsComboBox);
 
-        //setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-        setAlignItems(FlexComponent.Alignment.CENTER);
-        setAlignSelf(Alignment.CENTER);
-        setSpacing(true);
-        setPadding(false);
-        setWidthFull();
-        setHeightFull();
-
         final var mainTabSectionInfoLinks = MainTabSectionInfoLinks.builder()
                 .setEthContractUrl(ethContractUrl)
                 .setFaqUrl(faqUrl)
@@ -94,6 +86,14 @@ public class MainTabSection extends VerticalLayout {
                 .create();
 
         add(mainTabSectionInfoLinks, comboBoxLayout, priceBlocksScroller, loadingText, progressBar, currentChart);
+
+        setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        setAlignItems(FlexComponent.Alignment.CENTER);
+        setAlignSelf(Alignment.CENTER);
+        setSpacing(true);
+        setPadding(false);
+        setWidthFull();
+        setHeightFull();
 
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
