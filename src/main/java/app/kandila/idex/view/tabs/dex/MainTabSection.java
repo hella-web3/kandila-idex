@@ -51,10 +51,14 @@ public class MainTabSection extends VerticalLayout {
 
     protected ComboBoxValueChangeFunction addPriceBlockFunction;
 
-    protected MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
-                             ComboBoxValueChangeFunction addPriceBlockFunction,
-                             String marketsComboBoxLabel, String signUpUrl,
-                             String feeScheduleUrl, String faqUrl, String ethContractUrl) {
+    public static MainTabSectionBuilder builder() {
+        return new MainTabSectionBuilder();
+    }
+
+    MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
+                   ComboBoxValueChangeFunction addPriceBlockFunction,
+                   String marketsComboBoxLabel, String signUpUrl,
+                   String feeScheduleUrl, String faqUrl, String ethContractUrl, String newsUrl) {
         super();
 
         this.marketsComboBoxValueChangeFunction = marketsComboBoxValueChangeFunction;
@@ -86,7 +90,10 @@ public class MainTabSection extends VerticalLayout {
                 new Button(FontAwesome.Solid.QUESTION_CIRCLE.create()));
         final var ethContractLink = NewTabAnchor.create(ethContractUrl,
                 new Button(FontAwesome.Brands.ETHEREUM.create()));
-        infoLinksLayout.add(signUpLink, feeScheduleLink, faqLink, ethContractLink);
+        final var newsLink = NewTabAnchor.create(newsUrl,
+                new Button(FontAwesome.Solid.NEWSPAPER.create()));
+
+        infoLinksLayout.add(signUpLink, feeScheduleLink, faqLink, ethContractLink, newsLink);
 
         add(infoLinksLayout, comboBoxLayout, priceBlocksScroller, loadingText,
                 progressBar, currentChart);
@@ -126,15 +133,6 @@ public class MainTabSection extends VerticalLayout {
             currentUI.push();
         });
         return spinner;
-    }
-
-    public static MainTabSection create(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
-                                        ComboBoxValueChangeFunction addPriceBlockFunction,
-                                        String tokenComboBoxLabel, String signUpUrl,
-                                        String feeScheduleUrl, String faqString, String ethContractUrl) {
-
-        return new MainTabSection(marketsComboBoxValueChangeFunction,
-                addPriceBlockFunction, tokenComboBoxLabel, signUpUrl, feeScheduleUrl, faqString, ethContractUrl);
     }
 
     public void showLoading() {

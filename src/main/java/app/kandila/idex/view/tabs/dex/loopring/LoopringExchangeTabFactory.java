@@ -41,12 +41,16 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
     private SideTabSection sideTabSection = LoopringSideTabSection.create();
 
-    private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
-            this::addTicker, "Loopring Market Graphs",
-            "https://loopring.io/invite/6786",
-            "https://loopring.io/document/fees",
-            "https://medium.com/loopring-protocol/loopring-exchange-faq-196d6c40f6cf",
-            "https://etherscan.io/address/loopringio.eth");
+    private MainTabSection mainTabSection = MainTabSection.builder()
+            .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
+            .addPriceBlockFunction(this::addTicker)
+            .marketsComboBoxLabel("Loopring Market Graphs")
+            .signUpUrl("https://loopring.io/invite/6786")
+            .feeScheduleUrl("https://loopring.io/document/fees")
+            .faqUrl("https://medium.com/loopring-protocol/loopring-exchange-faq-196d6c40f6cf")
+            .ethContractUrl("https://etherscan.io/address/loopringio.eth")
+            .newsUrl("https://cryptopanic.com/news?search=loopring%20exchange")
+            .create();
 
     private BiConsumer<MainTabSection, LoopringMarket> populateMarketsComboBoxFunction;
 

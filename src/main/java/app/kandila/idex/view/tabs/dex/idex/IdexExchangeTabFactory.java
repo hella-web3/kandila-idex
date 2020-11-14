@@ -39,11 +39,16 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
 
     private SideTabSection sideTabSection = IdexSideTabSection.create();
 
-    private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
-            this::addPriceBlock, "IDEX Market Graphs", "https://exchange.idex.io/",
-            "https://help.idex.io/en/articles/3351225-what-are-the-fees-to-trade-on-idex",
-            "https://help.idex.io/en/",
-            "https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208");
+    private MainTabSection mainTabSection = MainTabSection.builder()
+            .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
+            .addPriceBlockFunction(this::addPriceBlock)
+            .marketsComboBoxLabel("IDEX Market Graphs")
+            .signUpUrl("https://exchange.idex.io/")
+            .feeScheduleUrl("https://help.idex.io/en/articles/3351225-what-are-the-fees-to-trade-on-idex")
+            .faqUrl("https://help.idex.io/en/")
+            .ethContractUrl("https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208")
+            .newsUrl("https://cryptopanic.com/news?search=idex%20exchange")
+            .create();
 
     private BiConsumer<MainTabSection, List<Market>> populateMarketsComboBoxFunction;
 
