@@ -41,8 +41,8 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
 
     private MainTabSection mainTabSection = MainTabSection.create(this::getCandlesAndBuildChart,
             this::addPriceBlock, "IDEX Market Graphs", "https://exchange.idex.io/",
-            "",
-            "https://idex.io/",
+            "https://help.idex.io/en/articles/3351225-what-are-the-fees-to-trade-on-idex",
+            "https://help.idex.io/en/",
             "https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208");
 
     private BiConsumer<MainTabSection, List<Market>> populateMarketsComboBoxFunction;

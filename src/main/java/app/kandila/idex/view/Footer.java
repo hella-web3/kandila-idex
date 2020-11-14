@@ -8,6 +8,7 @@ import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
@@ -35,14 +36,13 @@ public class Footer extends VerticalLayout {
         footerInfo.add(new Text("2020 Copyright Kandila | Current Version: Alpha | All rights reserved."));
 
         footerlinks.setWidthFull();
-        footerlinks.add(new Anchor("https://info.kandila.app", "About Us"),
-                new Anchor("https://twitter.com", "Feedback"),
-                new Anchor("https://twitter.com/AppKandila", "Blog"),
-                new Anchor("https://info.kandila.app", "Terms of Service"),
-                new Anchor("https://info.kandila.app", "Privacy Policy"),
-                new Anchor("https://info.kandila.app", "Team")
+        footerlinks.add(NewTabAnchor.create("https://info.kandila.app", new Label("About Us")),
+                NewTabAnchor.create("https://forms.gle/vFwqqPcURtsmxGyTA", new Label("Feedback")),
+                NewTabAnchor.create("https://medium.com/kandila", new Label("Blog")),
+                NewTabAnchor.create("https://info.kandila.app", new Label("Terms of Service")),
+                NewTabAnchor.create("https://info.kandila.app", new Label("Privacy Policy")),
+                NewTabAnchor.create("https://info.kandila.app", new Label("Team"))
         );
-
 
         final Image footerLogo = new Image("frontend/img/kandila-logo1@2x.png", "Kandila");
         footerLogo.setHeight("250px");

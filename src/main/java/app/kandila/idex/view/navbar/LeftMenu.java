@@ -24,7 +24,7 @@ public class LeftMenu extends HorizontalLayout {
         logo.setId("nav-bar-kandila-logo");
 
 
-        add(drawerToggle, NewTabAnchor.create("https://kandila.app/", logo));
+        add(drawerToggle, NewTabAnchor.create("https://info.kandila.app/", logo));
         setJustifyContentMode(FlexComponent.JustifyContentMode.START);
         setAlignSelf(FlexComponent.Alignment.START);
         setAlignItems(FlexComponent.Alignment.START);

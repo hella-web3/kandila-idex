@@ -20,10 +20,4 @@ public class IdexApplication {
     public static void main(String[] args) {
         SpringApplication.run(IdexApplication.class, args);
     }
-
-    @PreDestroy
-    public void onExit() {
-        UI.getCurrent().getSession().close();
-        UI.getCurrent().close();
-    }
 }

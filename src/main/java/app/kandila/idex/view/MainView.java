@@ -19,6 +19,8 @@ import com.vaadin.flow.theme.lumo.Lumo;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.annotation.PreDestroy;
+
 @SpringComponent
 @Push
 @Theme(value = Lumo.class, variant = Lumo.LIGHT)
@@ -39,6 +41,12 @@ public class MainView extends AppLayout implements InitializingBean {
         setDrawerOpened(false);
 
         addToDrawer(DrawerContent.create(this));
+    }
+
+    @PreDestroy
+    public void onExit() {
+        UI.getCurrent().getSession().close();
+        UI.getCurrent().close();
     }
 
     @Override
