@@ -29,7 +29,8 @@ public class Footer extends VerticalLayout {
         footerSocial.add(NewTabAnchor.create("https://telegram.com", FontAwesome.Brands.TELEGRAM_PLANE.create()),
                 NewTabAnchor.create("https://twitter.com/AppKandila", FontAwesome.Brands.TWITTER.create()),
                 NewTabAnchor.create("https://medium.com/kandila", FontAwesome.Brands.MEDIUM.create()),
-                NewTabAnchor.create("https://github.com/kandila-app", FontAwesome.Brands.GITHUB.create())
+                NewTabAnchor.create("https://github.com/kandila-app", FontAwesome.Brands.GITHUB.create()),
+                NewTabAnchor.create("https://www.linkedin.com/company/kandila-app/about/", FontAwesome.Brands.LINKEDIN.create())
         );
 
         footerInfo.setWidthFull();
