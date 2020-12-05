@@ -278,8 +278,6 @@ public class PriceBlock extends Div {
                                 .withSeries(new Series<>("Price", extractPriceSeriesFunction.apply(tradesList)))
                                 .build();
 
-                        ;
-
                         currentUI.access(() -> {
                             dialog.add(apexCharts);
                             currentUI.push();

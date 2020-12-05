@@ -9,6 +9,7 @@ import app.kandila.idex.model.loopring.LoopringTicker;
 import app.kandila.idex.model.loopring.LoopringTickerData;
 import app.kandila.idex.model.loopring.LoopringTrade;
 import app.kandila.idex.model.loopring.LoopringTradeData;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -119,11 +120,11 @@ public class LoopringHttpServiceImpl {
                 .uri("/v2/trade?market={market}", market)
                 .exchange()
                 .log()
-                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))
+                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringTradesRawData.class))
                 .flatMap(loopringRawData ->
                         Mono.just(new LoopringTrade()
                                 .setResultInfo(loopringRawData.resultInfo)
-                                .setData(loopringRawData.data.stream()
+                                .setData(loopringRawData.data.trades.stream()
                                         .map(LoopringHttpServiceImpl::serializeTradeRawData)
                                         .collect(toList())))
                 );
@@ -149,6 +150,54 @@ public class LoopringHttpServiceImpl {
 
         public LoopringRawData setData(List<List<String>> data) {
             this.data = data;
+            return this;
+        }
+    }
+
+    private static class LoopringTradesRawData {
+        private LoopringResultInfo resultInfo;
+
+        private LoopringTradesRawDataWrapper data;
+
+        public LoopringResultInfo getResultInfo() {
+            return resultInfo;
+        }
+
+        public LoopringTradesRawData setResultInfo(LoopringResultInfo resultInfo) {
+            this.resultInfo = resultInfo;
+            return this;
+        }
+
+        public LoopringTradesRawDataWrapper getData() {
+            return data;
+        }
+
+        public LoopringTradesRawData setData(LoopringTradesRawDataWrapper data) {
+            this.data = data;
+            return this;
+        }
+    }
+
+    private static class LoopringTradesRawDataWrapper {
+        private Integer totalNum;
+
+        private List<List<String>> trades;
+
+        public Integer getTotalNum() {
+            return totalNum;
+        }
+
+        public LoopringTradesRawDataWrapper setTotalNum(Integer totalNum) {
+            this.totalNum = totalNum;
+            return this;
+        }
+
+        public List<List<String>> getTrades() {
+            return trades;
+        }
+
+        public LoopringTradesRawDataWrapper setTrades(List<List<String>> trades) {
+            this.trades = trades;
             return this;
         }
     }

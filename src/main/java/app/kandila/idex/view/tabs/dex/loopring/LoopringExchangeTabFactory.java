@@ -4,6 +4,8 @@ import app.kandila.idex.model.loopring.LoopringCandle;
 import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.model.loopring.LoopringMarketData;
+import app.kandila.idex.model.loopring.LoopringTrade;
+import app.kandila.idex.model.loopring.LoopringTradeData;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
@@ -20,6 +22,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -27,9 +30,11 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -124,7 +129,19 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                         .forEach(ticker ->
                                                 currentUI.access(() -> {
 
-                                                    final var priceBlock = PriceBlock
+                                                    final Mono<List<LoopringTradeData>> tradesFlux = loopringHttpService.trades(ticker.getTradingPairId())
+                                                            .map(LoopringTrade::getData);
+
+                                                    final Function<List<LoopringTradeData>, String[]> extractTimesFunction = tradesList -> tradesList.stream()
+                                                            .map(LoopringTradeData::getTradeTime)
+                                                            .map(time -> Instant.ofEpochMilli(time).toString())
+                                                            .toArray(String[]::new);
+
+                                                    final Function<List<LoopringTradeData>, String[]> extractPriceSeriesFunction = tradesList -> tradesList.stream()
+                                                            .map(LoopringTradeData::getPrice)
+                                                            .toArray(String[]::new);
+
+                                                    final PriceBlock.PriceBlockBuilder<LoopringTrade> priceBlock = PriceBlock
                                                             .builder(Animator.init(currentUI), ticker.getOpenPrice(), ticker.getClosingPrice())
                                                             .setLabel(ticker.getTradingPairId())
                                                             .setPrice(ticker.getClosingPrice())
@@ -132,7 +149,10 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                             .setLow(ticker.getLowestPrice())
                                                             .setHigh(ticker.getHighestPrice())
                                                             .setCurrentUI(currentUI)
-                                                            .setVaadinService(vaadinService);
+                                                            .setVaadinService(vaadinService)
+                                                            .setTradesFlux(tradesFlux)
+                                                            .setExtractTimesFunction(extractTimesFunction)
+                                                            .setExtractPriceSeriesFunction(extractPriceSeriesFunction);
 
                                                     currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                                         DateTimeFormatter formatter =
