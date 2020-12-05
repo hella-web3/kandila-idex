@@ -1,5 +1,6 @@
 package app.kandila.idex.view.tabs.dex.loopring;
 
+import app.kandila.idex.model.loopring.LoopringCandle;
 import app.kandila.idex.model.loopring.LoopringCandleData;
 import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.model.loopring.LoopringMarketData;
@@ -41,12 +42,12 @@ import static java.util.stream.Collectors.toCollection;
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
     public static final String HTTPS_LOOPRING_IO = "https://loopring.io/";
 
+    private final SideTabSection sideTabSection = LoopringSideTabSection.create();
+
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
 
-    private SideTabSection sideTabSection = LoopringSideTabSection.create();
-
-    private MainTabSection mainTabSection = MainTabSection.builder()
+    private final MainTabSection mainTabSection = MainTabSection.builder()
             .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
             .addPriceBlockFunction(this::addTicker)
             .marketsComboBoxLabel("Loopring Market Graphs")
@@ -76,7 +77,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
         populateMarketsComboBoxFunction = (mainTabSectionVal, loopringMarket) ->
                 mainTabSectionVal.populateMarketDataComboBoxes(loopringMarket.getData()
                         .stream()
-                        .map(market -> market.getMarket())
+                        .map(LoopringMarketData::getMarket)
                         .collect(toCollection(TreeSet::new)));
 
         showExchangeInfo();
@@ -109,7 +110,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                     final var marketParam = marketObject.getData()
                             .stream()
                             .filter(filterMarketPairStrings(basePair))
-                            .map(market -> market.getMarket())
+                            .map(LoopringMarketData::getMarket)
                             .collect(Collectors.joining(","));
 
                     loopringHttpService.tickers(marketParam)
@@ -119,7 +120,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
                                 loopringTicker.getData().stream()
                                         .filter(ticker -> !ticker.getOpenPrice().isEmpty()
-                                                && !ticker.getOpenPrice().isEmpty())
+                                                && !ticker.getClosingPrice().isEmpty())
                                         .forEach(ticker ->
                                                 currentUI.access(() -> {
 
@@ -139,8 +140,6 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
                                                         priceBlock.setTime(formatter.format(Instant.ofEpochMilli((ticker.getUpdateTimestamp()))));
                                                     });
-
-
 
                                                     mainTabSection.removeFromTicker(spinner);
                                                     mainTabSection.addToTicker(priceBlock.build());
@@ -167,7 +166,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                          VaadinSession vaadinSession, String market) {
 
         buildCandleStickChart(loopringHttpService.candles(market)
-                        .map(loopringCandle -> loopringCandle.getData()),
+                        .map(LoopringCandle::getData),
                 vaadinService,
                 currentUI,
                 market,

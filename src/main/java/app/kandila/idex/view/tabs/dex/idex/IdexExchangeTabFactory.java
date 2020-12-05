@@ -39,12 +39,12 @@ import static java.util.stream.Collectors.toCollection;
 public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, CandlesResponse> {
     public static final String HTTPS_IDEX_IO = "https://idex.io/";
 
+    private final SideTabSection sideTabSection = IdexSideTabSection.create();
+
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
 
-    private SideTabSection sideTabSection = IdexSideTabSection.create();
-
-    private MainTabSection mainTabSection = MainTabSection.builder()
+    private final MainTabSection mainTabSection = MainTabSection.builder()
             .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
             .addPriceBlockFunction(this::addPriceBlock)
             .marketsComboBoxLabel("IDEX Market Graphs")
@@ -86,7 +86,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
         populateMarketsComboBoxFunction = (mainTabSectionVal, marketList) ->
                 mainTabSection.populateMarketDataComboBoxes(marketList
                         .stream()
-                        .map(market -> market.getMarket())
+                        .map(Market::getMarket)
                         .collect(toCollection(TreeSet::new)));
 
         showExchangeInfo();
@@ -111,7 +111,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                             .withdrawlMin(exchange.getWithdrawMinimum());
 
                     sideTabSection.getInfoLayout().add(exchangeInfoDetails);
-                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(UI::push);
                 }).log().subscribe();
     }
 

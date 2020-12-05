@@ -43,6 +43,12 @@ public class PriceBlock extends Div {
     }
 
     public static class PriceBlockBuilder {
+        private final HorizontalLayout headerBlock = CenterHorLayout.create();
+
+        private final VerticalLayout priceBlock = CenterVertLayout.create();
+
+        private final HorizontalLayout deltaLine = CenterHorLayout.create();
+
         private HorizontalLayout controlsLine = CenterHorLayout.create();
 
         private Label label;
@@ -66,12 +72,6 @@ public class PriceBlock extends Div {
         private String time;
 
         private DeltaDirection deltaDirection;
-
-        private HorizontalLayout headerBlock = CenterHorLayout.create();
-
-        private VerticalLayout priceBlock = CenterVertLayout.create();
-
-        private HorizontalLayout deltaLine = CenterHorLayout.create();
 
         public PriceBlockBuilder(Animator animator, String open, String close) {
             this.animator = animator;
@@ -156,7 +156,7 @@ public class PriceBlock extends Div {
             controlsLine.add(buyLink);
 
             priceBlock.add(headerBlock, new Hr(),
-                    price, deltaLine, new Label("Open: " + open), new Label("Close: " + close),new Label("High: " + high), new Label("Low: " + low), new Hr(),
+                    price, deltaLine, new Label("Open: " + open), new Label("Close: " + close), new Label("High: " + high), new Label("Low: " + low), new Hr(),
                     timestamp, new Hr(),
                     buyLink);
 

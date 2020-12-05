@@ -12,16 +12,11 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ExchangeTab<T> extends SplitLayout {
+    private final Consumer<Mono<T>> setMarketsDropdownFunction;
 
-    private MainTabSection mainTabSection;
+    private final BiConsumer<MainTabSection, T> mainTabSectionFunction;
 
-    private SideTabSection sideTabSection;
-
-    private Consumer<Mono<T>> setMarketsDropdownFunction;
-
-    private BiConsumer<MainTabSection, T> mainTabSectionFunction;
-
-    private Mono<T> marketMono;
+    private final Mono<T> marketMono;
 
     private ExchangeTab(MainTabSection mainTabSection, SideTabSection sideTabSection,
                         BiConsumer<MainTabSection, T> mainTabSectionFunction,
@@ -34,11 +29,9 @@ public class ExchangeTab<T> extends SplitLayout {
         this.setMarketsDropdownFunction = marketMonoParam -> marketMonoParam
                 .doOnSuccess(market -> {
                     this.mainTabSectionFunction.accept(mainTabSection, market);
-                    Optional.ofNullable(UI.getCurrent()).ifPresent(ui -> ui.push());
+                    Optional.ofNullable(UI.getCurrent()).ifPresent(UI::push);
                 }).log().subscribe();
 
-        this.mainTabSection = mainTabSection;
-        this.sideTabSection = sideTabSection;
         sideTabSection.setClassName("sidebar-section");
 
         setOrientation(Orientation.HORIZONTAL);
@@ -48,7 +41,6 @@ public class ExchangeTab<T> extends SplitLayout {
         addToSecondary(CenterHorLayout.create(new Label("Details")), sideTabSection);
         setSecondaryStyle("maxWidth", "90px");
         setSecondaryStyle("background-color", "#f9f9f9");
-
     }
 
     public static <T> ExchangeTab create(MainTabSection mainTabSection, SideTabSection sideTabSection,

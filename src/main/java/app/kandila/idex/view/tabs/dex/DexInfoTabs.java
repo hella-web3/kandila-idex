@@ -35,7 +35,7 @@ public class DexInfoTabs extends Tabs {
         add(tab1, tab2);
         addSelectedChangeListener(onChange -> {
 
-            final var tabName = onChange.getSelectedTab().getId().get();
+            final var tabName = onChange.getSelectedTab().getId().orElse("");
 
             switch(tabName) {
                 case "idexInfoTab": dexInfoMainContentPage.setDexTab(dexInfoMainContentPage.getIdexTab()); break;
