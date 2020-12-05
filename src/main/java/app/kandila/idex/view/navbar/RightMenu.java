@@ -13,11 +13,9 @@ import static com.vaadin.flow.component.icon.VaadinIcon.USER;
 import static com.vaadin.flow.component.icon.VaadinIcon.WALLET;
 
 public class RightMenu extends HorizontalLayout {
-    private final ProfileMenu profileMenu;
-
-    private final NotificationMenu notificationMenu;
-
     private RightMenu() {
+        final ProfileMenu profileMenu;
+        final NotificationMenu notificationMenu;
 
         final var userMenuButton = new Button(USER.create());
         final var notificationButton = new Button(BELL_O.create());
@@ -25,6 +23,8 @@ public class RightMenu extends HorizontalLayout {
         walletButton.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
         final var tooltip =
                 BottomTooltip.create(walletButton, "Wallet integration is not available yet");
+        final var profileTooltip =
+                BottomTooltip.create(userMenuButton, "Sign-on and registration is not available yet");
 
         profileMenu = ProfileMenu.create(userMenuButton);
         notificationMenu = NotificationMenu.create(notificationButton);
@@ -34,7 +34,7 @@ public class RightMenu extends HorizontalLayout {
         setPadding(true);
         setClassName("pull-right");
 
-        add(notificationButton, walletButton, tooltip, userMenuButton);
+        add(notificationButton, walletButton, tooltip, userMenuButton, profileTooltip);
     }
 
     public static RightMenu create() {

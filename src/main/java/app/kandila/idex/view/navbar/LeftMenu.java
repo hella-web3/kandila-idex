@@ -1,6 +1,5 @@
 package app.kandila.idex.view.navbar;
 
-import app.kandila.idex.view.common.BottomTooltip;
 import app.kandila.idex.view.common.NewTabAnchor;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.applayout.DrawerToggle;

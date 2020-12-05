@@ -39,9 +39,9 @@ public class MainTabSection extends VerticalLayout {
 
     protected VerticalLayout currentChart = CenterVertLayout.create();
 
-    protected ComboBox<String> marketsComboBox = new ComboBox<>();
+    protected ComboBox<String> marketsComboBox;
 
-    protected ComboBox<String> basePairComboBox = new ComboBox<>();
+    protected ComboBox<String> basePairComboBox;
 
     protected Scroller priceBlocksScroller;
 
@@ -56,14 +56,14 @@ public class MainTabSection extends VerticalLayout {
         this.marketsComboBoxValueChangeFunction = marketsComboBoxValueChangeFunction;
         this.addPriceBlockFunction = addPriceBlockFunction;
 
-        marketsComboBox.setLabel(marketsComboBoxLabel);
+        marketsComboBox = MainTabComboBox.create(marketsComboBoxLabel);
         marketsComboBox.addValueChangeListener(onChange ->
                 marketsComboBoxValueChangeFunction.onChangeAction(VaadinService.getCurrent(),
                         UI.getCurrent(), VaadinSession.getCurrent(), onChange.getValue())
         );
 
 
-        basePairComboBox.setLabel("Prices by Base Pair");
+        basePairComboBox = MainTabComboBox.create("Prices by Base Pair");
         basePairComboBox.addValueChangeListener(onChange ->
                 addPriceBlockFunction.onChangeAction(VaadinService.getCurrent(),
                         UI.getCurrent(), VaadinSession.getCurrent(), onChange.getValue())
