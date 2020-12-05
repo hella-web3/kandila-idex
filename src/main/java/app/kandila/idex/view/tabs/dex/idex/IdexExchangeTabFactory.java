@@ -115,7 +115,8 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 }).log().subscribe();
     }
 
-    private void addPriceBlock(VaadinService vaadinService, UI currentUI, VaadinSession vaadinSession, String basePair) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI,
+                               VaadinSession vaadinSession, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
@@ -143,7 +144,10 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                                                 .setPrice(ticker.getClose())
                                                 .setDelta(ticker.getPercentChange())
                                                 .setHigh(ticker.getHigh())
-                                                .setLow(ticker.getLow());
+                                                .setLow(ticker.getLow())
+                                                .setVaadinService(vaadinService)
+                                                .setCurrentUI(currentUI)
+                                                .setTradesFlux(idexHttpService.allTrades(ticker.getMarket()));
 
                                         currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                             DateTimeFormatter formatter =

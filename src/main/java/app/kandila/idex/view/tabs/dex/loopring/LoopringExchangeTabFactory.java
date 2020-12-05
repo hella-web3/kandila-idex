@@ -49,7 +49,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
 
     private final MainTabSection mainTabSection = MainTabSection.builder()
             .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
-            .addPriceBlockFunction(this::addTicker)
+            .addPriceBlockFunction(this::addPriceBlock)
             .marketsComboBoxLabel("Loopring Market Graphs")
             .signUpUrl("https://loopring.io/invite/6786")
             .feeScheduleUrl("https://loopring.io/document/fees")
@@ -97,8 +97,8 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 }).log().subscribe();
     }
 
-    private void addTicker(VaadinService vaadinService, UI currentUI,
-                           VaadinSession vaadinSession, String basePair) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI,
+                               VaadinSession vaadinSession, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
@@ -130,7 +130,9 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                             .setPrice(ticker.getClosingPrice())
                                                             .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice()))
                                                             .setLow(ticker.getLowestPrice())
-                                                            .setHigh(ticker.getHighestPrice());
+                                                            .setHigh(ticker.getHighestPrice())
+                                                            .setCurrentUI(currentUI)
+                                                            .setVaadinService(vaadinService);
 
                                                     currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                                         DateTimeFormatter formatter =

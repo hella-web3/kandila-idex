@@ -6,6 +6,7 @@ import app.kandila.idex.model.idex.rest.Exchange;
 import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.model.idex.rest.Ticker;
 import app.kandila.idex.model.idex.rest.Time;
+import app.kandila.idex.model.idex.rest.Trade;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
@@ -84,5 +85,14 @@ public class IdexHttpServiceImpl {
                 .uri("/v1/markets")
                 .retrieve()
                 .bodyToFlux(Market.class);
+    }
+
+    public Mono<List<Trade>> allTrades(String market) {
+        return idexWebClient.get()
+                .uri("/v1/trades?market={market}&limit=5", market)
+                .exchange()
+                .flatMap(clientResponse -> clientResponse
+                        .bodyToMono(new ParameterizedTypeReference<List<Trade>>() {
+                        }));
     }
 }

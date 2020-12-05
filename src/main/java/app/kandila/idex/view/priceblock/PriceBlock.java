@@ -1,5 +1,6 @@
 package app.kandila.idex.view.priceblock;
 
+import app.kandila.idex.model.idex.rest.Trade;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.CustomIconFactory;
@@ -19,6 +20,7 @@ import com.github.appreciated.apexcharts.config.grid.builder.RowBuilder;
 import com.github.appreciated.apexcharts.config.stroke.Curve;
 import com.github.appreciated.apexcharts.config.subtitle.Align;
 import com.github.appreciated.apexcharts.helper.Series;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
@@ -27,13 +29,17 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.VaadinService;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.Speed;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoIconForTradingPair;
@@ -88,6 +94,12 @@ public class PriceBlock extends Div {
 
         private DeltaDirection deltaDirection;
 
+        private VaadinService vaadinService;
+
+        private UI currentUI;
+
+        private Mono<List<Trade>> tradesFlux;
+
         public PriceBlockBuilder(Animator animator, String open, String close) {
             this.animator = animator;
             this.open = Optional.ofNullable(open).orElse("0");
@@ -123,6 +135,21 @@ public class PriceBlock extends Div {
 
         public PriceBlockBuilder setLow(String low) {
             this.low = low;
+            return this;
+        }
+
+        public PriceBlockBuilder setVaadinService(VaadinService vaadinService) {
+            this.vaadinService = vaadinService;
+            return this;
+        }
+
+        public PriceBlockBuilder setCurrentUI(UI currentUI) {
+            this.currentUI = currentUI;
+            return this;
+        }
+
+        public PriceBlockBuilder setTradesFlux(Mono<List<Trade>> tradesFlux) {
+            this.tradesFlux = tradesFlux;
             return this;
         }
 
@@ -176,13 +203,15 @@ public class PriceBlock extends Div {
 
 
             controlsLine.add(buyLink, chartIcon);
-            final DialogWithControls detailsDialog = DialogWithControls.create(label.getText() + " Details",
-                    CenterVertLayout.create(new Label("Open: " + open),
-                            new Label("Close: " + close),
-                            new Label("High: " + high),
-                            new Label("Low: " + low)), getPriceHistoryChart(label.getText()));
+            final DialogWithControls detailsDialog = DialogWithControls.create(label.getText() + " Details");
+            detailsDialog.setWidth("75%");
 
-            chartIcon.addClickListener(onclick -> detailsDialog.open());
+
+            chartIcon.addClickListener(onclick -> {
+                detailsDialog.open();
+                getPriceHistoryChart(label.getText(), detailsDialog,
+                        tradesFlux, vaadinService, currentUI);
+            });
 
             priceBlock.add(headerBlock, new Hr(),
                     price, deltaLine, new Hr(),
@@ -201,32 +230,51 @@ public class PriceBlock extends Div {
             return pb;
         }
 
-        public ApexCharts getPriceHistoryChart(String token) {
+        public void getPriceHistoryChart(String token, DialogWithControls dialog,
+                                         Mono<List<Trade>> trades, VaadinService vaadinService, UI currentUI) {
 
-            return ApexChartsBuilder.get()
-                    .withChart(ChartBuilder.get()
-                            .withType(Type.line)
-                            .withZoom(ZoomBuilder.get()
-                                    .withEnabled(false)
-                                    .build())
-                            .build())
-                    .withStroke(StrokeBuilder.get()
-                            .withCurve(Curve.straight)
-                            .build())
-                    .withTitle(TitleSubtitleBuilder.get()
-                            .withText(token + " Price History")
-                            .withAlign(Align.left)
-                            .build())
-                    .withGrid(GridBuilder.get()
-                            .withRow(RowBuilder.get()
-                                    .withColors("#f3f3f3", "transparent")
-                                    .withOpacity(0.4).build()
-                            ).build())
-                    .withXaxis(XAxisBuilder.get()
-                            .withCategories("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep")
-                            .build())
-                    .withSeries(new Series<>("Price", 10.0, 41.0, 35.0, 51.0, 49.0, 62.0, 69.0, 91.0, 148.0))
-                    .build();
+            trades.log()
+                    .subscribe(tradesList -> {
+                        UI.setCurrent(currentUI);
+                        VaadinService.setCurrent(vaadinService);
+
+                        final ApexCharts apexCharts = ApexChartsBuilder.get()
+                                .withChart(ChartBuilder.get()
+                                        .withType(Type.line)
+                                        .withZoom(ZoomBuilder.get()
+                                                .withEnabled(false)
+                                                .build())
+                                        .build())
+                                .withStroke(StrokeBuilder.get()
+                                        .withCurve(Curve.straight)
+                                        .build())
+                                .withTitle(TitleSubtitleBuilder.get()
+                                        .withText(token + " Price History")
+                                        .withAlign(Align.left)
+                                        .build())
+                                .withGrid(GridBuilder.get()
+                                        .withRow(RowBuilder.get()
+                                                .withColors("#f3f3f3", "transparent")
+                                                .withOpacity(0.4).build()
+                                        ).build())
+                                .withXaxis(XAxisBuilder.get()
+                                        .withCategories(tradesList.stream()
+                                                .map(Trade::getTime)
+                                                .map(time -> Instant.ofEpochMilli(time).toString())
+                                                .toArray(String[]::new))
+                                        .build())
+                                .withSeries(new Series<>("Price", tradesList.stream()
+                                        .map(Trade::getPrice)
+                                        .toArray(String[]::new)))
+                                .build();
+
+                        ;
+
+                        currentUI.access(() -> {
+                            dialog.add(apexCharts);
+                            currentUI.push();
+                        });
+                    });
         }
     }
 }
