@@ -2,6 +2,7 @@ package app.kandila.idex.view.tabs.dex.idex;
 
 import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Market;
+import app.kandila.idex.model.idex.rest.Trade;
 import app.kandila.idex.service.idex.IdexHttpServiceImpl;
 import app.kandila.idex.view.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
@@ -18,6 +19,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -29,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
@@ -138,7 +141,18 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
 
                                     currentUI.access(() -> {
 
-                                        final var priceBlock = PriceBlock
+                                        final Mono<List<Trade>> tradesFlux = idexHttpService.allTrades(ticker.getMarket());
+
+                                        final Function<List<Trade>, String[]> extractTimesFunction = tradesList -> tradesList.stream()
+                                                .map(Trade::getTime)
+                                                .map(time -> Instant.ofEpochMilli(time).toString())
+                                                .toArray(String[]::new);
+
+                                        final Function<List<Trade>, String[]> extractPriceSeriesFunction = tradesList -> tradesList.stream()
+                                                .map(Trade::getPrice)
+                                                .toArray(String[]::new);
+
+                                        final PriceBlock.PriceBlockBuilder<List<Trade>> priceBlock = PriceBlock
                                                 .builder(Animator.init(currentUI), ticker.getOpen(), ticker.getClose())
                                                 .setLabel(ticker.getMarket())
                                                 .setPrice(ticker.getClose())
@@ -147,7 +161,9 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                                                 .setLow(ticker.getLow())
                                                 .setVaadinService(vaadinService)
                                                 .setCurrentUI(currentUI)
-                                                .setTradesFlux(idexHttpService.allTrades(ticker.getMarket()));
+                                                .setTradesFlux(tradesFlux)
+                                                .setExtractPriceSeriesFunction(extractPriceSeriesFunction)
+                                                .setExtractTimesFunction(extractTimesFunction);
 
                                         currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                             DateTimeFormatter formatter =

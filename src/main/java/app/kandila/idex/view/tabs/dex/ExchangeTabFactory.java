@@ -1,6 +1,5 @@
 package app.kandila.idex.view.tabs.dex;
 
-import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.view.common.CenterVertLayout;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;
 import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
@@ -18,16 +17,29 @@ import com.github.appreciated.apexcharts.helper.Coordinate;
 import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Hr;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
 import org.springframework.beans.factory.InitializingBean;
 import reactor.core.publisher.Mono;
 
 import java.text.NumberFormat;
 import java.util.List;
-import java.util.function.Predicate;
 
 public interface ExchangeTabFactory<T, U> extends InitializingBean {
+    static String getDelta(String open, String close) {
+
+        if (open.isEmpty() || close.isEmpty()) {
+            return "";
+        }
+
+        final var openVal = Double.parseDouble(open);
+        final var closeVal = Double.parseDouble(close);
+
+        final var numberFormat = NumberFormat.getNumberInstance();
+        numberFormat.setMaximumFractionDigits(2);
+
+        return numberFormat.format(openVal / closeVal);
+    }
+
     ExchangeTab<T> create();
 
     void showExchangeInfo();
@@ -89,19 +101,4 @@ public interface ExchangeTabFactory<T, U> extends InitializingBean {
     }
 
     Series<Coordinate> convertCandlesDataToSeriesData(U candlesResponse);
-
-    static String getDelta(String open, String close) {
-
-        if(open.isEmpty() || close.isEmpty()) {
-            return "";
-        }
-
-        final var openVal = Double.parseDouble(open);
-        final var closeVal = Double.parseDouble(close);
-
-        final var numberFormat = NumberFormat.getNumberInstance();
-        numberFormat.setMaximumFractionDigits(2);
-
-        return numberFormat.format(openVal/closeVal);
-    }
 }

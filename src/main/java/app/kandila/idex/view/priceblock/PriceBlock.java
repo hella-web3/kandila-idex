@@ -1,6 +1,5 @@
 package app.kandila.idex.view.priceblock;
 
-import app.kandila.idex.model.idex.rest.Trade;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.CustomIconFactory;
@@ -38,9 +37,9 @@ import de.mekaso.vaadin.addon.compani.effect.Speed;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoIconForTradingPair;
 import static java.lang.Double.parseDouble;
@@ -63,7 +62,7 @@ public class PriceBlock extends Div {
         }
     }
 
-    public static class PriceBlockBuilder {
+    public static class PriceBlockBuilder<T> {
         private final HorizontalLayout headerBlock = CenterHorLayout.create();
 
         private final VerticalLayout priceBlock = CenterVertLayout.create();
@@ -98,7 +97,11 @@ public class PriceBlock extends Div {
 
         private UI currentUI;
 
-        private Mono<List<Trade>> tradesFlux;
+        private Mono<List<T>> tradesFlux;
+
+        private Function<List<T>, String[]> extractTimesFunction;
+
+        private Function<List<T>, String[]> extractPriceSeriesFunction;
 
         public PriceBlockBuilder(Animator animator, String open, String close) {
             this.animator = animator;
@@ -148,8 +151,18 @@ public class PriceBlock extends Div {
             return this;
         }
 
-        public PriceBlockBuilder setTradesFlux(Mono<List<Trade>> tradesFlux) {
+        public PriceBlockBuilder setTradesFlux(Mono<List<T>> tradesFlux) {
             this.tradesFlux = tradesFlux;
+            return this;
+        }
+
+        public PriceBlockBuilder<T> setExtractTimesFunction(Function<List<T>, String[]> extractTimesFunction) {
+            this.extractTimesFunction = extractTimesFunction;
+            return this;
+        }
+
+        public PriceBlockBuilder<T> setExtractPriceSeriesFunction(Function<List<T>, String[]> extractPriceSeriesFunction) {
+            this.extractPriceSeriesFunction = extractPriceSeriesFunction;
             return this;
         }
 
@@ -210,7 +223,7 @@ public class PriceBlock extends Div {
             chartIcon.addClickListener(onclick -> {
                 detailsDialog.open();
                 getPriceHistoryChart(label.getText(), detailsDialog,
-                        tradesFlux, vaadinService, currentUI);
+                        tradesFlux, vaadinService, currentUI, extractTimesFunction, extractPriceSeriesFunction);
             });
 
             priceBlock.add(headerBlock, new Hr(),
@@ -231,7 +244,9 @@ public class PriceBlock extends Div {
         }
 
         public void getPriceHistoryChart(String token, DialogWithControls dialog,
-                                         Mono<List<Trade>> trades, VaadinService vaadinService, UI currentUI) {
+                                         Mono<List<T>> trades, VaadinService vaadinService, UI currentUI,
+                                         Function<List<T>, String[]> extractTimesFunction,
+                                         Function<List<T>, String[]> extractPriceSeriesFunction) {
 
             trades.log()
                     .subscribe(tradesList -> {
@@ -258,14 +273,9 @@ public class PriceBlock extends Div {
                                                 .withOpacity(0.4).build()
                                         ).build())
                                 .withXaxis(XAxisBuilder.get()
-                                        .withCategories(tradesList.stream()
-                                                .map(Trade::getTime)
-                                                .map(time -> Instant.ofEpochMilli(time).toString())
-                                                .toArray(String[]::new))
+                                        .withCategories(extractTimesFunction.apply(tradesList))
                                         .build())
-                                .withSeries(new Series<>("Price", tradesList.stream()
-                                        .map(Trade::getPrice)
-                                        .toArray(String[]::new)))
+                                .withSeries(new Series<>("Price", extractPriceSeriesFunction.apply(tradesList)))
                                 .build();
 
                         ;

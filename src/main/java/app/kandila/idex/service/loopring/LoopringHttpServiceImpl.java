@@ -7,6 +7,8 @@ import app.kandila.idex.model.loopring.LoopringMarket;
 import app.kandila.idex.model.loopring.LoopringResultInfo;
 import app.kandila.idex.model.loopring.LoopringTicker;
 import app.kandila.idex.model.loopring.LoopringTickerData;
+import app.kandila.idex.model.loopring.LoopringTrade;
+import app.kandila.idex.model.loopring.LoopringTradeData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -47,6 +49,17 @@ public class LoopringHttpServiceImpl {
                 .setLowestPrice(ticker.get(5))
                 .setTotalTransactionVolumeBaseToken(ticker.get(6))
                 .setTotalTransactionVolumeQuoteToken(ticker.get(7));
+    }
+
+    private static LoopringTradeData serializeTradeRawData(List<String> trade) {
+        return new LoopringTradeData()
+                .setTradeTime(Long.parseLong(trade.get(0)))
+                .setRecordId(trade.get(1))
+                .setBuyOrSell(trade.get(2))
+                .setVolume(trade.get(3))
+                .setPrice(trade.get(4))
+                .setMarket(trade.get(5))
+                .setFees(trade.get(6));
     }
 
     public Mono<LoopringMarket> markets() {
@@ -96,6 +109,22 @@ public class LoopringHttpServiceImpl {
                                 .setResultInfo(loopringRawData.resultInfo)
                                 .setData(loopringRawData.data.stream()
                                         .map(LoopringHttpServiceImpl::serializeCandleRawData)
+                                        .collect(toList())))
+                );
+    }
+
+    public Mono<LoopringTrade> trades(String market) {
+
+        return loopringWebClient.get()
+                .uri("/v2/trade?market={market}", market)
+                .exchange()
+                .log()
+                .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))
+                .flatMap(loopringRawData ->
+                        Mono.just(new LoopringTrade()
+                                .setResultInfo(loopringRawData.resultInfo)
+                                .setData(loopringRawData.data.stream()
+                                        .map(LoopringHttpServiceImpl::serializeTradeRawData)
                                         .collect(toList())))
                 );
     }
