@@ -25,7 +25,7 @@ public class LoopringHttpServiceImpl {
 
         return new LoopringTickerData()
                 .setTradingPairId(ticker.get(0))
-                .setUpdateTimestamp(ticker.get(1))
+                .setUpdateTimestamp(Long.parseLong(ticker.get(1)))
                 .setBasetokenVolume(ticker.get(2))
                 .setQuoteTokenVolume(ticker.get(3))
                 .setOpenPrice(ticker.get(4))

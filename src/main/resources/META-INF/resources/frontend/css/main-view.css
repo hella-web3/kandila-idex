@@ -99,9 +99,22 @@ div.basic-panel {
     box-shadow: 0 0 .1em .1em rgba(0, 0, 0, 0.15);
 }
 
-div.basic-panel label {
-    font-size: var(--lumo-font-size-xs);
+div.basic-panel image {
+    width: 50%;
 }
+
+div.basic-panel {
+    box-shadow: var(--lumo-box-shadow-s);
+}
+
+div.basic-panel label {
+    font-size: var(--lumo-font-size-xxs);
+}
+
+div.basic-panel label.timestamp {
+    color: var(--lumo-tertiary-text-color);
+}
+
 
 .delta-up {
     color: #008000;

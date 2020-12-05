@@ -2,9 +2,6 @@ package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
-import com.vaadin.componentfactory.Tooltip;
-import com.vaadin.componentfactory.TooltipAlignment;
-import com.vaadin.componentfactory.TooltipPosition;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -17,6 +14,7 @@ import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
+import com.vaadin.flow.server.VaadinSession;
 import de.mekaso.vaadin.addon.compani.Animator;
 import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
 import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
@@ -61,14 +59,14 @@ public class MainTabSection extends VerticalLayout {
         marketsComboBox.setLabel(marketsComboBoxLabel);
         marketsComboBox.addValueChangeListener(onChange ->
                 marketsComboBoxValueChangeFunction.onChangeAction(VaadinService.getCurrent(),
-                        UI.getCurrent(), onChange.getValue())
+                        UI.getCurrent(), VaadinSession.getCurrent(), onChange.getValue())
         );
 
 
         basePairComboBox.setLabel("Prices by Base Pair");
         basePairComboBox.addValueChangeListener(onChange ->
                 addPriceBlockFunction.onChangeAction(VaadinService.getCurrent(),
-                        UI.getCurrent(), onChange.getValue())
+                        UI.getCurrent(), VaadinSession.getCurrent(), onChange.getValue())
         );
 
 
@@ -167,6 +165,6 @@ public class MainTabSection extends VerticalLayout {
 
     @FunctionalInterface
     public interface ComboBoxValueChangeFunction {
-        void onChangeAction(VaadinService vaadinService, UI ui, String value);
+        void onChangeAction(VaadinService vaadinService, UI ui, VaadinSession vaadinSession, String value);
     }
 }

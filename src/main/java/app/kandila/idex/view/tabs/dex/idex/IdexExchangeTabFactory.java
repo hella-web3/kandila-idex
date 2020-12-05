@@ -14,12 +14,17 @@ import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.server.VaadinService;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
@@ -110,7 +115,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                 }).log().subscribe();
     }
 
-    private void addPriceBlock(VaadinService vaadinService, UI currentUI, String basePair) {
+    private void addPriceBlock(VaadinService vaadinService, UI currentUI, VaadinSession vaadinSession, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
@@ -126,26 +131,40 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                                 .doOnSuccess(tickersResponses -> {
                                     UI.setCurrent(currentUI);
                                     VaadinService.setCurrent(vaadinService);
+                                    VaadinSession.setCurrent(vaadinSession);
 
                                     final var ticker = tickersResponses.get(0);
 
                                     currentUI.access(() -> {
 
-                                        final PriceBlock priceBlock = PriceBlock
+                                        final var priceBlock = PriceBlock
                                                 .builder(Animator.init(currentUI), ticker.getOpen(), ticker.getClose())
                                                 .setLabel(ticker.getMarket())
                                                 .setPrice(ticker.getClose())
-                                                .setDelta(ticker.getPercentChange()).build();
+                                                .setDelta(ticker.getPercentChange())
+                                                .setHigh(ticker.getHigh())
+                                                .setLow(ticker.getLow());
+
+                                        currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
+                                            DateTimeFormatter formatter =
+                                                    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+                                                            .withLocale(vaadinSession.getLocale())
+                                                            .withZone(ZoneId.of(extendedClientDetails.getTimeZoneId()));
+
+                                            priceBlock.setTime(formatter.format(Instant.ofEpochMilli((ticker.getTime()))));
+                                        });
+
 
                                         mainTabSection.removeFromTicker(spinner);
-                                        mainTabSection.addToTicker(priceBlock);
+                                        mainTabSection.addToTicker(priceBlock.build());
                                         currentUI.push();
                                     });
                                 }).log().subscribe()
                 );
     }
 
-    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
+    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI,
+                                         VaadinSession vaadinSession, String market) {
 
         buildCandleStickChart(idexHttpService.candles(market),
                 vaadinService,

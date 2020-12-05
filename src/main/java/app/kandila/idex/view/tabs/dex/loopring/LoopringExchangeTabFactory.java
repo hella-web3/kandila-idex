@@ -15,12 +15,17 @@ import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.server.VaadinService;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
@@ -91,7 +96,8 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 }).log().subscribe();
     }
 
-    private void addTicker(VaadinService vaadinService, UI currentUI, String basePair) {
+    private void addTicker(VaadinService vaadinService, UI currentUI,
+                           VaadinSession vaadinSession, String basePair) {
 
         final Icon spinner = setSpinner(currentUI, mainTabSection);
         mainTabSection.clearDisplayArea();
@@ -117,14 +123,27 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                         .forEach(ticker ->
                                                 currentUI.access(() -> {
 
-                                                    final PriceBlock priceBlock = PriceBlock
+                                                    final var priceBlock = PriceBlock
                                                             .builder(Animator.init(currentUI), ticker.getOpenPrice(), ticker.getClosingPrice())
                                                             .setLabel(ticker.getTradingPairId())
-                                                            .setPrice(ticker.getHighestBidPrice())
-                                                            .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice())).build();
+                                                            .setPrice(ticker.getClosingPrice())
+                                                            .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice()))
+                                                            .setLow(ticker.getLowestPrice())
+                                                            .setHigh(ticker.getHighestPrice());
+
+                                                    currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
+                                                        DateTimeFormatter formatter =
+                                                                DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+                                                                        .withLocale(vaadinSession.getLocale())
+                                                                        .withZone(ZoneId.of(extendedClientDetails.getTimeZoneId()));
+
+                                                        priceBlock.setTime(formatter.format(Instant.ofEpochMilli((ticker.getUpdateTimestamp()))));
+                                                    });
+
+
 
                                                     mainTabSection.removeFromTicker(spinner);
-                                                    mainTabSection.addToTicker(priceBlock);
+                                                    mainTabSection.addToTicker(priceBlock.build());
                                                     currentUI.push();
                                                 })
                                         );
@@ -144,7 +163,8 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                 new BigDecimal(candlesResponse.getLowestPrice()), new BigDecimal(candlesResponse.getClosingPrice())));
     }
 
-    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI, String market) {
+    private void getCandlesAndBuildChart(VaadinService vaadinService, UI currentUI,
+                                         VaadinSession vaadinSession, String market) {
 
         buildCandleStickChart(loopringHttpService.candles(market)
                         .map(loopringCandle -> loopringCandle.getData()),

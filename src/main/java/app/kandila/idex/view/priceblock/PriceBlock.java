@@ -25,24 +25,6 @@ import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIconForTra
 import static java.lang.Double.parseDouble;
 
 public class PriceBlock extends Div {
-    HorizontalLayout headerBlock = CenterHorLayout.create();
-
-    VerticalLayout priceBlock = CenterVertLayout.create();
-
-    HorizontalLayout deltaLine = CenterHorLayout.create();
-
-    HorizontalLayout controlsLine = CenterHorLayout.create();
-
-    private Label label;
-
-    private Label price;
-
-    private Label delta;
-
-    private Icon deltaIcon;
-
-    private DeltaDirection deltaDirection;
-
     PriceBlock() {
         super();
     }
@@ -61,7 +43,7 @@ public class PriceBlock extends Div {
     }
 
     public static class PriceBlockBuilder {
-        HorizontalLayout controlsLine = CenterHorLayout.create();
+        private HorizontalLayout controlsLine = CenterHorLayout.create();
 
         private Label label;
 
@@ -76,6 +58,12 @@ public class PriceBlock extends Div {
         private String open;
 
         private String close;
+
+        private String high;
+
+        private String low;
+
+        private String time;
 
         private DeltaDirection deltaDirection;
 
@@ -105,6 +93,21 @@ public class PriceBlock extends Div {
 
         public PriceBlockBuilder setDelta(String delta) {
             this.delta = new Label(delta + "%");
+            return this;
+        }
+
+        public PriceBlockBuilder setTime(String time) {
+            this.time = time;
+            return this;
+        }
+
+        public PriceBlockBuilder setHigh(String high) {
+            this.high = high;
+            return this;
+        }
+
+        public PriceBlockBuilder setLow(String low) {
+            this.low = low;
             return this;
         }
 
@@ -144,12 +147,18 @@ public class PriceBlock extends Div {
             headerBlock.add(getIconImage(label.getText()), label);
             deltaLine.add(delta, deltaIcon);
 
+            final Label timestamp = new Label(time);
+            timestamp.setClassName("timestamp");
+
             final var buyLink =
                     NewTabAnchor.create(String.format("https://loopring.io/trade/%s", label.getText()), FontAwesome.Solid.SHOPPING_CART.create());
 
             controlsLine.add(buyLink);
 
-            priceBlock.add(headerBlock, new Hr(), price, deltaLine,new Hr(), buyLink);
+            priceBlock.add(headerBlock, new Hr(),
+                    price, deltaLine, new Label("Open: " + open), new Label("Close: " + close),new Label("High: " + high), new Label("Low: " + low), new Hr(),
+                    timestamp, new Hr(),
+                    buyLink);
 
             pb.add(priceBlock);
 

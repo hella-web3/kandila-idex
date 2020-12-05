@@ -6,7 +6,7 @@ package app.kandila.idex.model.loopring;
 public class LoopringTickerData {
     private String tradingPairId;
 
-    private String updateTimestamp;
+    private Long updateTimestamp;
 
     private String basetokenVolume;
 
@@ -35,11 +35,11 @@ public class LoopringTickerData {
         return this;
     }
 
-    public String getUpdateTimestamp() {
+    public Long getUpdateTimestamp() {
         return updateTimestamp;
     }
 
-    public LoopringTickerData setUpdateTimestamp(String updateTimestamp) {
+    public LoopringTickerData setUpdateTimestamp(Long updateTimestamp) {
         this.updateTimestamp = updateTimestamp;
         return this;
     }
