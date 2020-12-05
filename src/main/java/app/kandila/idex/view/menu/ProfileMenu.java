@@ -32,7 +32,7 @@ public class ProfileMenu extends ContextMenu {
                 new Text(" Profiles are currently disabled in alpha"));
         dialogContent.setSpacing(true);
 
-        dialog = DialogWithControls.create(dialogContent);
+        dialog = DialogWithControls.create("Profile Info", dialogContent);
         dialogEvent = event -> dialog.open();
 
         profile = new HorizontalLayout(FontAwesome.Solid.USER_CIRCLE.create(), new Label("Profile"));

@@ -9,7 +9,7 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIcon;
+import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoImage;
 import static java.lang.String.format;
 
 public class CompoundTabContentGrid extends Grid<CompoundTabGridType> {
@@ -60,7 +60,7 @@ public class CompoundTabContentGrid extends Grid<CompoundTabGridType> {
                 .setValue(new Label(format("%s (%s)", underlyingName, this.underlyingSymbolString)));
 
         try {
-            row.setExtraInfo(getCryptoIcon(this.underlyingSymbolString));
+            row.setExtraInfo(getCryptoImage(this.underlyingSymbolString));
         } catch (FileNotFoundException e) { /*Do nothing*/ }
 
         rows.add(row);

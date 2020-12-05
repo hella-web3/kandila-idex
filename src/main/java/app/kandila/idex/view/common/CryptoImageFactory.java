@@ -11,14 +11,14 @@ import java.io.IOException;
 
 import static java.lang.String.format;
 
-public class CryptoIconFactory {
-    public static Image getCryptoIcon(String tokenName, UI ui) throws FileNotFoundException {
+public class CryptoImageFactory {
+    public static Image getCryptoImage(String tokenName, UI ui) throws FileNotFoundException {
 
         UI.setCurrent(ui);
-        return getCryptoIcon(tokenName);
+        return getCryptoImage(tokenName);
     }
 
-    public static Image getCryptoIcon(String tokenName) throws FileNotFoundException {
+    public static Image getCryptoImage(String tokenName) throws FileNotFoundException {
 
         final String formattedImageName = format("tokens-32/%s.png", tokenName).toLowerCase();
         final var imgFile = new ClassPathResource(formattedImageName);
@@ -26,7 +26,9 @@ public class CryptoIconFactory {
         try (ByteArrayInputStream bytes =
                      new ByteArrayInputStream(imgFile.getInputStream().readAllBytes())) {
 
-            return new Image(new StreamResource(tokenName, () -> bytes), tokenName);
+            final Image image = new Image(new StreamResource(tokenName, () -> bytes), tokenName);
+            image.setWidth(CryptoImageSize.SMALL.size);
+            return image;
         } catch (FileNotFoundException e) {
             throw e;
         } catch (IOException e2) {
@@ -40,11 +42,25 @@ public class CryptoIconFactory {
 
         try {
             tokenName = label.split("-")[0];
-            return getCryptoIcon(tokenName);
+            return getCryptoImage(tokenName);
         } catch (FileNotFoundException e) {
 
             tokenName = label.split("-")[1];
-            return getCryptoIcon(tokenName);
+            return getCryptoImage(tokenName);
+        }
+    }
+
+    public enum CryptoImageSize {
+        SMALL("24px");
+
+        private String size;
+
+        CryptoImageSize(String size) {
+            this.size = size;
+        }
+
+        public String size() {
+            return size;
         }
     }
 }

@@ -3,34 +3,33 @@ package app.kandila.idex.view.common;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 public class DialogWithControls extends Dialog {
-    private DialogWithControls(Component... components) {
+    private DialogWithControls(String title, Component... components) {
         super();
 
         final var controlsLayout = new HorizontalLayout();
         final var dialogLayout = new VerticalLayout();
 
-        final var closeDialogIcon =
-                FontAwesome.Solid.WINDOW_CLOSE.create();
+        final var closeDialogIcon = CustomIconFactory
+                .getIcon(FontAwesome.Solid.WINDOW_CLOSE, CustomIconFactory.IconSize.SMALL, "Close Dialog");
         closeDialogIcon.addClickListener(onClick -> this.close());
-        closeDialogIcon.setClassName("context-menu");
 
-        controlsLayout.add(closeDialogIcon);
-        controlsLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
-        controlsLayout.setAlignItems(FlexComponent.Alignment.END);
-        controlsLayout.setClassName("dialog-controls");
+        final var dialogTitle = new Label(title);
+        dialogTitle.addClassName("dialog-title");
 
-        add(controlsLayout);
-        
+        closeDialogIcon.getElement().getStyle().set("margin-left", "auto");
+        controlsLayout.add(dialogTitle, closeDialogIcon);
+
         dialogLayout.add(components);
-        add(dialogLayout);
+        add(controlsLayout, new Hr(), dialogLayout);
     }
 
-    public static DialogWithControls create(Component... components) {
-        return new DialogWithControls(components);
+    public static DialogWithControls create(String title, Component... components) {
+        return new DialogWithControls(title, components);
     }
 }

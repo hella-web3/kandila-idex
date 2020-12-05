@@ -77,6 +77,10 @@ vaadin-vertical-layout.sidebar-section {
     }
 }
 
+.dialog-title {
+    font-size: var(--lumo-font-size-xl);
+}
+
 .pull-right {
     float: right;
 }
@@ -86,7 +90,7 @@ vaadin-vertical-layout.sidebar-section {
     margin-right: var(--lumo-space-m);
 }
 
-vaadin-horizontal-layout.dialog-controls {
+.dialog-controls {
     float: right;
 }
 
@@ -97,10 +101,6 @@ vaadin-horizontal-layout.dialog-controls {
 div.basic-panel {
     border-radius: 4px;
     box-shadow: 0 0 .1em .1em rgba(0, 0, 0, 0.15);
-}
-
-div.basic-panel image {
-    width: 50%;
 }
 
 div.basic-panel {
@@ -115,6 +115,10 @@ div.basic-panel label.timestamp {
     color: var(--lumo-tertiary-text-color);
 }
 
+div.basic-panel image {
+    width: 10%;
+}
+
 
 .delta-up {
     color: #008000;
@@ -124,7 +128,13 @@ div.basic-panel label.timestamp {
     color: #ff0000;
 }
 
-.context-menu:hover, .external-link:hover {
-    cursor: pointer;
-    filter: drop-shadow(1px 1px 1px #888888)
+.context-menu, .external-link, .dialog-link {
+    color: var(--lumo-secondary-text-color);
+}
+
+.context-menu:hover, .external-link:hover, .dialog-link:hover {
+    --lumo-clickable-cursor: pointer;
+    cursor: var(--lumo-clickable-cursor);
+    filter: drop-shadow(1px 1px 1px #888888);
+    color: var(--lumo-primary-text-color);
 }

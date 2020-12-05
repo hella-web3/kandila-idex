@@ -4,6 +4,7 @@ import app.kandila.idex.model.compound.Ctoken;
 import app.kandila.idex.service.compound.CompoundHttpServiceImpl;
 import app.kandila.idex.view.Footer;
 import app.kandila.idex.view.common.CenterHorLayout;
+import app.kandila.idex.view.common.CryptoImageFactory;
 import app.kandila.idex.view.tabs.defi.DefiTabContent;
 import app.kandila.idex.view.tabs.dex.ExchangeTab;
 import com.vaadin.flow.component.UI;
@@ -22,7 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIcon;
+import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoImage;
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toMap;
 
@@ -107,7 +108,7 @@ public class DeFiMainContentPage extends ContentPage implements InitializingBean
         final Tab tab = new Tab();
         Image image;
         try {
-            image = getCryptoIcon(ctoken.getSymbol(), ui);
+            image = CryptoImageFactory.getCryptoImage(ctoken.getSymbol(), ui);
         } catch (FileNotFoundException e) {
             image = new Image();
         }

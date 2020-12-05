@@ -34,11 +34,11 @@ public abstract class SideTabSection extends VerticalLayout {
         infoLayout = createLayout();
         infoDetails = createInfoDetails(detailsLabel, infoLayout);
         infoDetails.setOpened(true);
-        infoDetailsDialog = DialogWithControls.create(infoDetails);
+        infoDetailsDialog = DialogWithControls.create("DEX Details",infoDetails);
 
         socialAndLinksDetails = createSocialAndLinksDetails(socialAndLinksLayout);
         socialAndLinksDetails.setOpened(true);
-        socialAndLinksDetailsDialog = DialogWithControls.create(socialAndLinksLayout);
+        socialAndLinksDetailsDialog = DialogWithControls.create("Social Media Links",socialAndLinksLayout);
 
         infoDetailsIcon = FontAwesome.Solid.INFO_CIRCLE.create();
         infoDetailsIcon.addClickListener(onClick -> infoDetailsDialog.open());

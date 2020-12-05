@@ -2,8 +2,23 @@ package app.kandila.idex.view.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.common.CustomIconFactory;
+import app.kandila.idex.view.common.DialogWithControls;
 import app.kandila.idex.view.common.NewTabAnchor;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
+import com.github.appreciated.apexcharts.ApexCharts;
+import com.github.appreciated.apexcharts.ApexChartsBuilder;
+import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
+import com.github.appreciated.apexcharts.config.builder.GridBuilder;
+import com.github.appreciated.apexcharts.config.builder.StrokeBuilder;
+import com.github.appreciated.apexcharts.config.builder.TitleSubtitleBuilder;
+import com.github.appreciated.apexcharts.config.builder.XAxisBuilder;
+import com.github.appreciated.apexcharts.config.chart.Type;
+import com.github.appreciated.apexcharts.config.chart.builder.ZoomBuilder;
+import com.github.appreciated.apexcharts.config.grid.builder.RowBuilder;
+import com.github.appreciated.apexcharts.config.stroke.Curve;
+import com.github.appreciated.apexcharts.config.subtitle.Align;
+import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Image;
@@ -21,7 +36,7 @@ import de.mekaso.vaadin.addon.compani.effect.Speed;
 import java.io.IOException;
 import java.util.Optional;
 
-import static app.kandila.idex.view.common.CryptoIconFactory.getCryptoIconForTradingPair;
+import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoIconForTradingPair;
 import static java.lang.Double.parseDouble;
 
 public class PriceBlock extends Div {
@@ -150,15 +165,29 @@ public class PriceBlock extends Div {
             final Label timestamp = new Label(time);
             timestamp.setClassName("timestamp");
 
-            final var buyLink =
-                    NewTabAnchor.create(String.format("https://loopring.io/trade/%s", label.getText()), FontAwesome.Solid.SHOPPING_CART.create());
+            final var buyIcon = CustomIconFactory
+                    .getIcon(FontAwesome.Solid.SHOPPING_CART, CustomIconFactory.IconSize.SMALL, "Purchase Token on DEX");
 
-            controlsLine.add(buyLink);
+            final var chartIcon = CustomIconFactory
+                    .getIcon(FontAwesome.Solid.CHART_LINE, CustomIconFactory.IconSize.SMALL, "View details and price history");
+
+            final var buyLink =
+                    NewTabAnchor.create(String.format("https://loopring.io/trade/%s", label.getText()), buyIcon);
+
+
+            controlsLine.add(buyLink, chartIcon);
+            final DialogWithControls detailsDialog = DialogWithControls.create(label.getText() + " Details",
+                    CenterVertLayout.create(new Label("Open: " + open),
+                            new Label("Close: " + close),
+                            new Label("High: " + high),
+                            new Label("Low: " + low)), getPriceHistoryChart(label.getText()));
+
+            chartIcon.addClickListener(onclick -> detailsDialog.open());
 
             priceBlock.add(headerBlock, new Hr(),
-                    price, deltaLine, new Label("Open: " + open), new Label("Close: " + close), new Label("High: " + high), new Label("Low: " + low), new Hr(),
+                    price, deltaLine, new Hr(),
                     timestamp, new Hr(),
-                    buyLink);
+                    controlsLine);
 
             pb.add(priceBlock);
 
@@ -170,6 +199,34 @@ public class PriceBlock extends Div {
                             .withEffect(EntranceEffect.flipInY));
 
             return pb;
+        }
+
+        public ApexCharts getPriceHistoryChart(String token) {
+
+            return ApexChartsBuilder.get()
+                    .withChart(ChartBuilder.get()
+                            .withType(Type.line)
+                            .withZoom(ZoomBuilder.get()
+                                    .withEnabled(false)
+                                    .build())
+                            .build())
+                    .withStroke(StrokeBuilder.get()
+                            .withCurve(Curve.straight)
+                            .build())
+                    .withTitle(TitleSubtitleBuilder.get()
+                            .withText(token + " Price History")
+                            .withAlign(Align.left)
+                            .build())
+                    .withGrid(GridBuilder.get()
+                            .withRow(RowBuilder.get()
+                                    .withColors("#f3f3f3", "transparent")
+                                    .withOpacity(0.4).build()
+                            ).build())
+                    .withXaxis(XAxisBuilder.get()
+                            .withCategories("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep")
+                            .build())
+                    .withSeries(new Series<>("Price", 10.0, 41.0, 35.0, 51.0, 49.0, 62.0, 69.0, 91.0, 148.0))
+                    .build();
         }
     }
 }
