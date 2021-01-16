@@ -1,10 +1,11 @@
-package app.kandila.idex.view.priceblock;
+package app.kandila.idex.view.div.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.CustomIconFactory;
 import app.kandila.idex.view.common.DialogWithControls;
 import app.kandila.idex.view.common.NewTabAnchor;
+import app.kandila.idex.view.div.DeltaDirection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexCharts;
 import com.github.appreciated.apexcharts.ApexChartsBuilder;

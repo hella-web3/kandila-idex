@@ -2,8 +2,12 @@ package app.kandila.idex.view.tabs.dex;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
+import app.kandila.idex.view.div.toppair.TopPairDiv;
+import app.kandila.idex.view.div.toppair.TopPairListContainer;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.Icon;
@@ -45,6 +49,8 @@ public class MainTabSection extends VerticalLayout {
 
     protected Scroller priceBlocksScroller;
 
+    protected HorizontalLayout mainView;
+
     protected ComboBoxValueChangeFunction addPriceBlockFunction;
 
     MainTabSection(ComboBoxValueChangeFunction marketsComboBoxValueChangeFunction,
@@ -73,7 +79,8 @@ public class MainTabSection extends VerticalLayout {
         priceBlocksScroller = new Scroller(tickerLayout, Scroller.ScrollDirection.HORIZONTAL);
         priceBlocksScroller.setWidthFull();
 
-        comboBoxLayout.add(basePairComboBox, marketsComboBox);
+
+        comboBoxLayout.add(createHomeButton(), basePairComboBox, marketsComboBox);
 
         final var mainTabSectionInfoLinks = MainTabSectionInfoLinks.builder()
                 .setEthContractUrl(ethContractUrl)
@@ -83,7 +90,9 @@ public class MainTabSection extends VerticalLayout {
                 .setSignUpUrl(signUpUrl)
                 .create();
 
-        add(mainTabSectionInfoLinks, comboBoxLayout, priceBlocksScroller, loadingText, progressBar, currentChart);
+        this.mainView = getMainView();
+
+        add(mainTabSectionInfoLinks, comboBoxLayout, mainView, priceBlocksScroller, loadingText, progressBar, currentChart);
 
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -126,6 +135,29 @@ public class MainTabSection extends VerticalLayout {
         return spinner;
     }
 
+    private HorizontalLayout getMainView() {
+        final HorizontalLayout centerHorLayout = new HorizontalLayout();
+
+        final TopPairListContainer topPairListContainer = new TopPairListContainer();
+        topPairListContainer.add(new Label("Top Pairs By Volume"));
+        topPairListContainer.add(new TopPairDiv());
+
+        centerHorLayout.add(topPairListContainer);
+
+        return centerHorLayout;
+    }
+
+    private Button createHomeButton() {
+        final var button = new Button("Dashboard");
+        button.getElement().setAttribute("title", "DEX Home Dashboard");
+        button.addClickListener(clickEvent ->
+                System.out.println("clickEvent = " + clickEvent)
+        );
+        button.addThemeVariants(ButtonVariant.LUMO_CONTRAST, ButtonVariant.LUMO_LARGE);
+
+        return button;
+    }
+
     public void showLoading() {
         progressBar.setVisible(true);
         loadingText.setVisible(true);
@@ -138,6 +170,7 @@ public class MainTabSection extends VerticalLayout {
 
     public void clearDisplayArea() {
         tickerLayout.removeAll();
+        mainView.removeAll();
         remove(currentChart);
     }
 
@@ -166,5 +199,18 @@ public class MainTabSection extends VerticalLayout {
     @FunctionalInterface
     public interface ComboBoxValueChangeFunction {
         void onChangeAction(VaadinService vaadinService, UI ui, VaadinSession vaadinSession, String value);
+    }
+
+    public class TopPair {
+        String s;
+
+        public String getS() {
+            return s;
+        }
+
+        public TopPair setS(String s) {
+            this.s = s;
+            return this;
+        }
     }
 }

@@ -7,7 +7,7 @@ import app.kandila.idex.model.loopring.LoopringMarketData;
 import app.kandila.idex.model.loopring.LoopringTrade;
 import app.kandila.idex.model.loopring.LoopringTradeData;
 import app.kandila.idex.service.loopring.LoopringHttpServiceImpl;
-import app.kandila.idex.view.priceblock.PriceBlock;
+import app.kandila.idex.view.div.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
 import app.kandila.idex.view.tabs.dex.ExchangeTab;
 import app.kandila.idex.view.tabs.dex.ExchangeTabFactory;

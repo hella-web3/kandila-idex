@@ -4,7 +4,7 @@ import app.kandila.idex.model.idex.rest.CandlesResponse;
 import app.kandila.idex.model.idex.rest.Market;
 import app.kandila.idex.model.idex.rest.Trade;
 import app.kandila.idex.service.idex.IdexHttpServiceImpl;
-import app.kandila.idex.view.priceblock.PriceBlock;
+import app.kandila.idex.view.div.priceblock.PriceBlock;
 import app.kandila.idex.view.tabs.dex.ExchangeInfoDetails;
 import app.kandila.idex.view.tabs.dex.ExchangeTab;
 import app.kandila.idex.view.tabs.dex.ExchangeTabFactory;

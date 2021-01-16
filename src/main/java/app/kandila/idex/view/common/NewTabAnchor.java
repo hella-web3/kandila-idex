@@ -25,4 +25,8 @@ public class NewTabAnchor extends Anchor {
         image.setClassName("external-link");
         return new NewTabAnchor(href, image);
     }
+
+    public void setTitle(String title) {
+        getElement().setAttribute("title", title);
+    }
 }
