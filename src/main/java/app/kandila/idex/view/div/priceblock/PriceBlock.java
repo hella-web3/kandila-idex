@@ -2,7 +2,7 @@ package app.kandila.idex.view.div.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
-import app.kandila.idex.view.common.CustomIconFactory;
+import app.kandila.idex.view.common.IconFactory;
 import app.kandila.idex.view.common.DialogWithControls;
 import app.kandila.idex.view.common.NewTabAnchor;
 import app.kandila.idex.view.div.DeltaDirection;
@@ -206,11 +206,11 @@ public class PriceBlock extends Div {
             final Label timestamp = new Label(time);
             timestamp.setClassName("timestamp");
 
-            final var buyIcon = CustomIconFactory
-                    .getIcon(FontAwesome.Solid.SHOPPING_CART, CustomIconFactory.IconSize.SMALL, "Purchase Token on DEX");
+            final var buyIcon = IconFactory
+                    .getIcon(FontAwesome.Solid.SHOPPING_CART, IconFactory.IconSize.SMALL, "Purchase Token on DEX");
 
-            final var chartIcon = CustomIconFactory
-                    .getIcon(FontAwesome.Solid.CHART_LINE, CustomIconFactory.IconSize.SMALL, "View details and price history");
+            final var chartIcon = IconFactory
+                    .getIcon(FontAwesome.Solid.CHART_LINE, IconFactory.IconSize.SMALL, "View details and price history");
 
             final var buyLink =
                     NewTabAnchor.create(String.format("https://loopring.io/trade/%s", label.getText()), buyIcon);

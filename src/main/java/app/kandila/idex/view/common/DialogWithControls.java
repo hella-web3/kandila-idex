@@ -15,8 +15,8 @@ public class DialogWithControls extends Dialog {
         final var controlsLayout = new HorizontalLayout();
         final var dialogLayout = new VerticalLayout();
 
-        final var closeDialogIcon = CustomIconFactory
-                .getIcon(FontAwesome.Solid.WINDOW_CLOSE, CustomIconFactory.IconSize.SMALL, "Close Dialog");
+        final var closeDialogIcon = IconFactory
+                .getIcon(FontAwesome.Solid.WINDOW_CLOSE, IconFactory.IconSize.SMALL, "Close Dialog");
         closeDialogIcon.addClickListener(onClick -> this.close());
 
         final var dialogTitle = new Label(title);
