@@ -1,6 +1,12 @@
 package app.kandila.idex.model.idex.rest;
 
-public class Ticker {
+import app.kandila.idex.model.ui.wrapper.UiWrapper;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.server.VaadinService;
+
+import java.util.function.Supplier;
+
+public class Ticker implements UiWrapper {
     private String market;
 
     private long time;
@@ -29,7 +35,29 @@ public class Ticker {
 
     private int sequence;
 
+    private Supplier<UI> currentUi;
+
+    private Supplier<VaadinService> vaadinService;
+
     public Ticker() {
+    }
+
+    public void setCurrentUi(Supplier<UI> currentUi) {
+        this.currentUi = currentUi;
+    }
+
+    public void setVaadinService(Supplier<VaadinService> vaadinService) {
+        this.vaadinService = vaadinService;
+    }
+
+    @Override
+    public Supplier<UI> currentUi() {
+        return currentUi;
+    }
+
+    @Override
+    public Supplier<VaadinService> vaadinService() {
+        return vaadinService;
     }
 
     public String getMarket() {

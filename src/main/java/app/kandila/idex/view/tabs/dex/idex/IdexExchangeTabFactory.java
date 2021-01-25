@@ -19,6 +19,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
 import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.ConversionService;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
@@ -46,6 +47,9 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
 
     @Autowired
     private IdexHttpServiceImpl idexHttpService;
+
+    @Autowired
+    private ConversionService conversionService;
 
     private final MainTabSection mainTabSection = MainTabSection.builder()
             .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
@@ -152,18 +156,10 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                                                 .map(Trade::getPrice)
                                                 .toArray(String[]::new);
 
-                                        final PriceBlock.PriceBlockBuilder<List<Trade>> priceBlock = PriceBlock
-                                                .builder(currentUI, ticker.getOpen(), ticker.getClose())
-                                                .setLabel(ticker.getMarket())
-                                                .setPrice(ticker.getClose())
-                                                .setDelta(ticker.getPercentChange())
-                                                .setHigh(ticker.getHigh())
-                                                .setLow(ticker.getLow())
-                                                .setVaadinService(vaadinService)
-                                                .setCurrentUI(currentUI)
-                                                .setTradesFlux(tradesFlux)
-                                                .setExtractPriceSeriesFunction(extractPriceSeriesFunction)
-                                                .setExtractTimesFunction(extractTimesFunction);
+                                        ticker.setCurrentUi(() -> currentUI);
+                                        ticker.setVaadinService(() -> vaadinService);
+
+                                        final PriceBlock priceBlock = conversionService.convert(ticker, PriceBlock.class);
 
                                         currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                             DateTimeFormatter formatter =
@@ -176,7 +172,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
 
 
                                         mainTabSection.removeFromTicker(spinner);
-                                        mainTabSection.addToTicker(priceBlock.build());
+                                        mainTabSection.addToTicker(priceBlock);
                                         currentUI.push();
                                     });
                                 }).log().subscribe()

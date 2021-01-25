@@ -20,8 +20,8 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.SpringComponent;
-import de.mekaso.vaadin.addon.compani.Animator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.ConversionService;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
@@ -40,21 +40,22 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
-import static app.kandila.idex.view.tabs.dex.ExchangeTabFactory.getDelta;
 import static app.kandila.idex.view.tabs.dex.MainTabSection.setSpinner;
 import static java.util.stream.Collectors.toCollection;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
+    public static final String HTTPS_LOOPRING_IO = "https://loopring.io/";
 
     static Logger log = Logger.getLogger(LoopringExchangeTabFactory.class.getName());
-
-    public static final String HTTPS_LOOPRING_IO = "https://loopring.io/";
 
     private final SideTabSection sideTabSection = LoopringSideTabSection.create();
 
     @Autowired
     LoopringHttpServiceImpl loopringHttpService;
+
+    @Autowired
+    private ConversionService conversionService;
 
     private final MainTabSection mainTabSection = MainTabSection.builder()
             .marketsComboBoxValueChangeFunction(this::getCandlesAndBuildChart)
@@ -149,18 +150,10 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                             .map(LoopringTradeData::getPrice)
                                                             .toArray(String[]::new);
 
-                                                    final PriceBlock.PriceBlockBuilder<LoopringTrade> priceBlock = PriceBlock
-                                                            .builder(currentUI, ticker.getOpenPrice(), ticker.getClosingPrice())
-                                                            .setLabel(ticker.getTradingPairId())
-                                                            .setPrice(ticker.getClosingPrice())
-                                                            .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice()))
-                                                            .setLow(ticker.getLowestPrice())
-                                                            .setHigh(ticker.getHighestPrice())
-                                                            .setCurrentUI(currentUI)
-                                                            .setVaadinService(vaadinService)
-                                                            .setTradesFlux(tradesFlux)
-                                                            .setExtractTimesFunction(extractTimesFunction)
-                                                            .setExtractPriceSeriesFunction(extractPriceSeriesFunction);
+                                                    ticker.setCurrentUi(() -> currentUI);
+                                                    ticker.setVaadinService(() -> vaadinService);
+
+                                                    final PriceBlock priceBlock = conversionService.convert(ticker, PriceBlock.class);
 
                                                     currentUI.getPage().retrieveExtendedClientDetails(extendedClientDetails -> {
                                                         DateTimeFormatter formatter =
@@ -172,7 +165,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                     });
 
                                                     mainTabSection.removeFromTicker(spinner);
-                                                    mainTabSection.addToTicker(priceBlock.build());
+                                                    mainTabSection.addToTicker(priceBlock);
                                                     currentUI.push();
                                                 })
                                         );

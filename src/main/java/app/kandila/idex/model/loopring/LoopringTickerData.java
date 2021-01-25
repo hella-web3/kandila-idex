@@ -1,9 +1,15 @@
 package app.kandila.idex.model.loopring;
 
+import app.kandila.idex.model.ui.wrapper.UiWrapper;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.server.VaadinService;
+
+import java.util.function.Supplier;
+
 /*
 
  */
-public class LoopringTickerData {
+public class LoopringTickerData implements UiWrapper {
     private String tradingPairId;
 
     private Long updateTimestamp;
@@ -25,6 +31,28 @@ public class LoopringTickerData {
     private String highestBidPrice;
 
     private String lowestAskPrice;
+
+    private Supplier<UI> currentUi;
+
+    private Supplier<VaadinService> vaadinService;
+
+    public void setCurrentUi(Supplier<UI> currentUi) {
+        this.currentUi = currentUi;
+    }
+
+    public void setVaadinService(Supplier<VaadinService> vaadinService) {
+        this.vaadinService = vaadinService;
+    }
+
+    @Override
+    public Supplier<UI> currentUi() {
+        return currentUi;
+    }
+
+    @Override
+    public Supplier<VaadinService> vaadinService() {
+        return vaadinService;
+    }
 
     public String getTradingPairId() {
         return tradingPairId;
