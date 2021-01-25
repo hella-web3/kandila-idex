@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
@@ -85,7 +86,7 @@ public class LoopringHttpServiceImpl {
 
         return loopringWebClient.get()
                 .uri("/v2/ticker?market={market}", market)
-                .exchange()
+                .exchange().cache(Duration.ofSeconds(3))
                 .log()
                 .flatMap(clientResponse -> clientResponse.bodyToMono(LoopringRawData.class))
                 .flatMap(loopringRawData ->

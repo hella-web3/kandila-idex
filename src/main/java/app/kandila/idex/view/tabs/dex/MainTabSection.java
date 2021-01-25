@@ -20,14 +20,15 @@ import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinSession;
 import de.mekaso.vaadin.addon.compani.Animator;
-import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
-import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.ExitEffect;
+import de.mekaso.vaadin.addon.compani.effect.Speed;
 
 import java.util.Set;
 import java.util.TreeSet;
 
+import static app.kandila.idex.view.common.UiAnimationFactory.entranceAnimation;
+import static app.kandila.idex.view.common.UiAnimationFactory.exitAnimation;
 import static java.util.stream.Collectors.toCollection;
 
 public class MainTabSection extends VerticalLayout {
@@ -114,20 +115,11 @@ public class MainTabSection extends VerticalLayout {
 
     public static Icon setSpinner(UI currentUI, MainTabSection mainTabSection) {
         final Icon spinner = new Icon(VaadinIcon.ROTATE_RIGHT);
-        final var animator = Animator.init(currentUI);
 
         currentUI.access(() -> {
-            animator.prepareComponent(spinner)
-                    .registerEntranceAnimation(AnimationBuilder
-                            .createBuilder()
-                            .create(AnimationTypes.EntranceAnimation.class)
-                            .withEffect(EntranceEffect.vortexIn));
-
-            animator.prepareComponent(spinner)
-                    .removeWithAnimation(AnimationBuilder
-                            .createBuilder()
-                            .create(AnimationTypes.ExitAnimation.class)
-                            .withEffect(ExitEffect.vortexOut));
+            final Animator animator =
+                    entranceAnimation(currentUI, spinner, Speed.slow, EntranceEffect.vortexIn);
+            exitAnimation(animator, spinner, ExitEffect.vortexOut);
 
             mainTabSection.addToTicker(spinner);
             currentUI.push();

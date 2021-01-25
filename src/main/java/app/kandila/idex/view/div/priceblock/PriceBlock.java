@@ -2,10 +2,9 @@ package app.kandila.idex.view.div.priceblock;
 
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
-import app.kandila.idex.view.common.IconFactory;
 import app.kandila.idex.view.common.DialogWithControls;
+import app.kandila.idex.view.common.IconFactory;
 import app.kandila.idex.view.common.NewTabAnchor;
-import app.kandila.idex.view.common.UiAnimationFactory;
 import app.kandila.idex.view.div.DeltaDirection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexCharts;
@@ -31,9 +30,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinService;
-import de.mekaso.vaadin.addon.compani.Animator;
-import de.mekaso.vaadin.addon.compani.animation.AnimationBuilder;
-import de.mekaso.vaadin.addon.compani.animation.AnimationTypes;
 import de.mekaso.vaadin.addon.compani.effect.EntranceEffect;
 import de.mekaso.vaadin.addon.compani.effect.Speed;
 import reactor.core.publisher.Mono;
@@ -44,6 +40,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static app.kandila.idex.view.common.CryptoImageFactory.getCryptoIconForTradingPair;
+import static app.kandila.idex.view.common.UiAnimationFactory.entranceAnimation;
 import static java.lang.Double.parseDouble;
 
 public class PriceBlock extends Div {
@@ -233,7 +230,7 @@ public class PriceBlock extends Div {
 
             pb.add(priceBlock);
 
-            UiAnimationFactory.entranceAnimation(currentUI, pb, Speed.slow, EntranceEffect.flipInY);
+            entranceAnimation(currentUI, pb, Speed.slow, EntranceEffect.flipInY);
 
             return pb;
         }
