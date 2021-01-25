@@ -192,17 +192,4 @@ public class MainTabSection extends VerticalLayout {
     public interface ComboBoxValueChangeFunction {
         void onChangeAction(VaadinService vaadinService, UI ui, VaadinSession vaadinSession, String value);
     }
-
-    public class TopPair {
-        String s;
-
-        public String getS() {
-            return s;
-        }
-
-        public TopPair setS(String s) {
-            this.s = s;
-            return this;
-        }
-    }
 }

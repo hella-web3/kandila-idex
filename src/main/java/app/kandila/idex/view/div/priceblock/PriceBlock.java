@@ -1,5 +1,6 @@
 package app.kandila.idex.view.div.priceblock;
 
+import app.kandila.idex.view.common.ApexChartFactory;
 import app.kandila.idex.view.common.CenterHorLayout;
 import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.DialogWithControls;
@@ -8,18 +9,6 @@ import app.kandila.idex.view.common.NewTabAnchor;
 import app.kandila.idex.view.div.DeltaDirection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexCharts;
-import com.github.appreciated.apexcharts.ApexChartsBuilder;
-import com.github.appreciated.apexcharts.config.builder.ChartBuilder;
-import com.github.appreciated.apexcharts.config.builder.GridBuilder;
-import com.github.appreciated.apexcharts.config.builder.StrokeBuilder;
-import com.github.appreciated.apexcharts.config.builder.TitleSubtitleBuilder;
-import com.github.appreciated.apexcharts.config.builder.XAxisBuilder;
-import com.github.appreciated.apexcharts.config.chart.Type;
-import com.github.appreciated.apexcharts.config.chart.builder.ZoomBuilder;
-import com.github.appreciated.apexcharts.config.grid.builder.RowBuilder;
-import com.github.appreciated.apexcharts.config.stroke.Curve;
-import com.github.appreciated.apexcharts.config.subtitle.Align;
-import com.github.appreciated.apexcharts.helper.Series;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
@@ -220,7 +209,7 @@ public class PriceBlock extends Div {
             chartIcon.addClickListener(onclick -> {
                 detailsDialog.open();
                 getPriceHistoryChart(label.getText(), detailsDialog,
-                        tradesFlux, vaadinService, currentUI, extractTimesFunction, extractPriceSeriesFunction);
+                        tradesFlux);
             });
 
             priceBlock.add(headerBlock, new Hr(),
@@ -229,46 +218,22 @@ public class PriceBlock extends Div {
                     controlsLine);
 
             pb.add(priceBlock);
-
             entranceAnimation(currentUI, pb, Speed.slow, EntranceEffect.flipInY);
 
             return pb;
         }
 
         public void getPriceHistoryChart(String token, DialogWithControls dialog,
-                                         Mono<List<T>> trades, VaadinService vaadinService, UI currentUI,
-                                         Function<List<T>, String[]> extractTimesFunction,
-                                         Function<List<T>, String[]> extractPriceSeriesFunction) {
+                                         Mono<List<T>> trades) {
 
             trades.log()
                     .subscribe(tradesList -> {
                         UI.setCurrent(currentUI);
                         VaadinService.setCurrent(vaadinService);
 
-                        final ApexCharts apexCharts = ApexChartsBuilder.get()
-                                .withChart(ChartBuilder.get()
-                                        .withType(Type.line)
-                                        .withZoom(ZoomBuilder.get()
-                                                .withEnabled(false)
-                                                .build())
-                                        .build())
-                                .withStroke(StrokeBuilder.get()
-                                        .withCurve(Curve.straight)
-                                        .build())
-                                .withTitle(TitleSubtitleBuilder.get()
-                                        .withText(token + " Price History")
-                                        .withAlign(Align.left)
-                                        .build())
-                                .withGrid(GridBuilder.get()
-                                        .withRow(RowBuilder.get()
-                                                .withColors("#f3f3f3", "transparent")
-                                                .withOpacity(0.4).build()
-                                        ).build())
-                                .withXaxis(XAxisBuilder.get()
-                                        .withCategories(extractTimesFunction.apply(tradesList))
-                                        .build())
-                                .withSeries(new Series<>("Price", extractPriceSeriesFunction.apply(tradesList)))
-                                .build();
+                        final ApexCharts apexCharts = ApexChartFactory
+                                .lineChart(token + " Price History", tradesList,
+                                        extractTimesFunction, extractPriceSeriesFunction);
 
                         currentUI.access(() -> {
                             dialog.add(apexCharts);
