@@ -5,6 +5,7 @@ import app.kandila.idex.view.common.CenterVertLayout;
 import app.kandila.idex.view.common.IconFactory;
 import app.kandila.idex.view.common.DialogWithControls;
 import app.kandila.idex.view.common.NewTabAnchor;
+import app.kandila.idex.view.common.UiAnimationFactory;
 import app.kandila.idex.view.div.DeltaDirection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.github.appreciated.apexcharts.ApexCharts;
@@ -50,8 +51,8 @@ public class PriceBlock extends Div {
         super();
     }
 
-    public static PriceBlockBuilder builder(Animator animator, String open, String close) {
-        return new PriceBlockBuilder(animator, open, close);
+    public static PriceBlockBuilder builder(UI currentUi, String open, String close) {
+        return new PriceBlockBuilder(currentUi, open, close);
     }
 
     public static Image getIconImage(String label) {
@@ -80,8 +81,6 @@ public class PriceBlock extends Div {
 
         private Icon deltaIcon;
 
-        private Animator animator;
-
         private String open;
 
         private String close;
@@ -104,8 +103,8 @@ public class PriceBlock extends Div {
 
         private Function<List<T>, String[]> extractPriceSeriesFunction;
 
-        public PriceBlockBuilder(Animator animator, String open, String close) {
-            this.animator = animator;
+        public PriceBlockBuilder(UI currentUI, String open, String close) {
+            this.currentUI = currentUI;
             this.open = Optional.ofNullable(open).orElse("0");
             this.close = Optional.ofNullable(close).orElse("0");
 
@@ -234,12 +233,7 @@ public class PriceBlock extends Div {
 
             pb.add(priceBlock);
 
-            animator.prepareComponent(pb)
-                    .registerEntranceAnimation(AnimationBuilder
-                            .createBuilder()
-                            .create(AnimationTypes.EntranceAnimation.class)
-                            .withSpeed(Speed.slow)
-                            .withEffect(EntranceEffect.flipInY));
+            UiAnimationFactory.entranceAnimation(currentUI, pb, Speed.slow, EntranceEffect.flipInY);
 
             return pb;
         }

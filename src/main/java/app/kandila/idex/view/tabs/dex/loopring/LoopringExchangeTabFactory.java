@@ -36,6 +36,7 @@ import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static app.kandila.idex.view.tabs.dex.ExchangeTab.getISOString;
@@ -45,6 +46,9 @@ import static java.util.stream.Collectors.toCollection;
 
 @SpringComponent
 public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMarket, LoopringCandleData> {
+
+    static Logger log = Logger.getLogger(LoopringExchangeTabFactory.class.getName());
+
     public static final String HTTPS_LOOPRING_IO = "https://loopring.io/";
 
     private final SideTabSection sideTabSection = LoopringSideTabSection.create();
@@ -119,13 +123,17 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                             .collect(Collectors.joining(","));
 
                     loopringHttpService.tickers(marketParam)
+                            .doOnError(error -> {
+                                log.info(marketParam);
+                                log.info(error.getMessage());
+                            })
                             .doOnSuccess(loopringTicker -> {
                                 UI.setCurrent(currentUI);
                                 VaadinService.setCurrent(vaadinService);
 
                                 loopringTicker.getData().stream()
-                                        .filter(ticker -> !ticker.getOpenPrice().isEmpty()
-                                                && !ticker.getClosingPrice().isEmpty())
+/*                                        .filter(ticker -> !ticker.getOpenPrice().isEmpty()
+                                                && !ticker.getClosingPrice().isEmpty())*/
                                         .forEach(ticker ->
                                                 currentUI.access(() -> {
 
@@ -142,7 +150,7 @@ public class LoopringExchangeTabFactory implements ExchangeTabFactory<LoopringMa
                                                             .toArray(String[]::new);
 
                                                     final PriceBlock.PriceBlockBuilder<LoopringTrade> priceBlock = PriceBlock
-                                                            .builder(Animator.init(currentUI), ticker.getOpenPrice(), ticker.getClosingPrice())
+                                                            .builder(currentUI, ticker.getOpenPrice(), ticker.getClosingPrice())
                                                             .setLabel(ticker.getTradingPairId())
                                                             .setPrice(ticker.getClosingPrice())
                                                             .setDelta(getDelta(ticker.getOpenPrice(), ticker.getClosingPrice()))

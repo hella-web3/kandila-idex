@@ -153,7 +153,7 @@ public class IdexExchangeTabFactory implements ExchangeTabFactory<List<Market>, 
                                                 .toArray(String[]::new);
 
                                         final PriceBlock.PriceBlockBuilder<List<Trade>> priceBlock = PriceBlock
-                                                .builder(Animator.init(currentUI), ticker.getOpen(), ticker.getClose())
+                                                .builder(currentUI, ticker.getOpen(), ticker.getClose())
                                                 .setLabel(ticker.getMarket())
                                                 .setPrice(ticker.getClose())
                                                 .setDelta(ticker.getPercentChange())
