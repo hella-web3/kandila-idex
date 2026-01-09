@@ -50,7 +50,7 @@
       "compression-webpack-plugin": "4.0.1",
       "raw-loader": "3.1.0",
       "webpack-cli": "3.3.11",
-      "webpack": "4.42.0",
+      "webpack": "5.104.1",
       "chokidar": "^3.4.0",
       "webpack-merge": "4.2.2",
       "webpack-dev-server": "3.10.3"
@@ -105,7 +105,7 @@
     "compression-webpack-plugin": "4.0.1",
     "raw-loader": "3.1.0",
     "webpack-cli": "3.3.11",
-    "webpack": "4.42.0",
+    "webpack": "5.104.1",
     "chokidar": "^3.4.0",
     "webpack-merge": "4.2.2",
     "webpack-dev-server": "3.10.3"
